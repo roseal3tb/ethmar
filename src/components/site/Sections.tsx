@@ -19,6 +19,7 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Counter, Reveal } from "./Reveal";
+import { FeaturedBanner } from "./FeaturedBanner";
 import { Wave } from "./PublicLayout";
 import logoOnDark from "@/assets/ethmar-logo-light.png";
 import {
@@ -117,6 +118,9 @@ export function Hero() {
                 <Link to="/portal">بوابة الأعضاء</Link>
               </Button>
             </div>
+          </Reveal>
+          <Reveal delay={0.6}>
+            <FeaturedBanner />
           </Reveal>
           <Reveal delay={0.65}>
             <ul className="mt-12 flex flex-wrap gap-x-8 gap-y-3 border-t border-ivory/10 pt-6 text-sm text-ivory/60">

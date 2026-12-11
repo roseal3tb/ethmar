@@ -8,13 +8,15 @@ import { RegistrationDialog } from "./RegistrationDialog";
 import { SocialLinks } from "./SocialIcons";
 import { cn } from "@/lib/utils";
 
-// Header items, in order: الرئيسية · التسجيل · مثمرينا (+ بوابة الأعضاء button)
+// Header items: الرئيسية · التسجيل · مثمرينا · المتميزون (+ بوابة الأعضاء button)
 type Item =
-  { kind: "link"; to: "/" | "/structure"; label: string } | { kind: "register"; label: string };
+  | { kind: "link"; to: "/" | "/structure" | "/featured"; label: string }
+  | { kind: "register"; label: string };
 const items: Item[] = [
   { kind: "link", to: "/", label: "الرئيسية" },
   { kind: "register", label: "التسجيل" },
   { kind: "link", to: "/structure", label: "مثمرينا" },
+  { kind: "link", to: "/featured", label: "المتميزون" },
 ];
 
 export function SiteHeader() {
@@ -83,7 +85,7 @@ export function SiteHeader() {
 
         <nav
           aria-label="القائمة الرئيسية"
-          className="hidden items-center rounded-full border border-ivory/10 bg-ivory/[0.04] p-1 md:flex"
+          className="hidden items-center rounded-full border border-ivory/10 bg-ivory/[0.04] p-1 lg:flex"
         >
           {items.map((it) => {
             if (it.kind === "register") {
@@ -131,7 +133,7 @@ export function SiteHeader() {
           </Button>
           <button
             type="button"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-ivory/15 text-ivory transition hover:bg-ivory/10 md:hidden"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-ivory/15 text-ivory transition hover:bg-ivory/10 lg:hidden"
             aria-label={open ? "إغلاق القائمة" : "فتح القائمة"}
             aria-expanded={open}
             aria-controls="mobile-nav"
@@ -150,7 +152,7 @@ export function SiteHeader() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -12, scale: 0.98 }}
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="mx-4 mt-3 overflow-hidden rounded-3xl border border-ivory/10 bg-deep/95 p-3 shadow-2xl backdrop-blur-xl md:hidden"
+            className="mx-4 mt-3 overflow-hidden rounded-3xl border border-ivory/10 bg-deep/95 p-3 shadow-2xl backdrop-blur-xl lg:hidden"
           >
             <nav aria-label="القائمة الرئيسية (الجوال)" className="grid gap-1">
               {items.map((it, i) => (
