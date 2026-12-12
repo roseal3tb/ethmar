@@ -16,7 +16,6 @@ import {
 import { Fragment, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Counter, Reveal } from "./Reveal";
-import { FeaturedBanner } from "./FeaturedBanner";
 import { ProjectArt } from "./ProjectArt";
 import { Wave } from "./PublicLayout";
 import logoOnDark from "@/assets/ethmar-logo-light.png";
@@ -56,11 +55,6 @@ export function Hero() {
       <div className="relative mx-auto grid w-full max-w-7xl items-center gap-14 px-5 lg:grid-cols-12">
         <div className="lg:col-span-7">
           <Reveal>
-            <div className="mb-4">
-              <FeaturedBanner />
-            </div>
-          </Reveal>
-          <Reveal delay={0.05}>
             <p className="mb-7 inline-flex items-center gap-2.5 rounded-full border border-ivory/15 bg-ivory/5 px-4 py-1.5 text-sm text-mint backdrop-blur">
               <span className="relative flex h-2 w-2">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-mint/60 motion-reduce:hidden" />

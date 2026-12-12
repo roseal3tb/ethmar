@@ -27,11 +27,11 @@ function Index() {
   return (
     <PublicLayout>
       <Hero />
+      <FeaturedSpotlight />
       <Impact />
       <About />
       <Objectives />
       <Projects />
-      <FeaturedSpotlight />
       <Partners />
     </PublicLayout>
   );
