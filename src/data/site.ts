@@ -133,10 +133,11 @@ export const projects: Project[] = [
   },
 ];
 
-// Header shows only: الرئيسية · التسجيل (dialog) · مثمرينا · بوابة الأعضاء (button)
+// Header: الرئيسية · التسجيل (dialog) · مثمرينا · المتميزون · بوابة الأعضاء (button)
 export const headerNav = [
   { to: "/", label: "الرئيسية" },
   { to: "/structure", label: "مثمرينا" },
+  { to: "/featured", label: "المتميزون" },
 ] as const;
 
 // Full list of public pages (footer). Registration opens the closed-registration dialog
@@ -146,6 +147,7 @@ export const siteNav = [
   { to: "/projects", label: "مشاريعنا" },
   { to: "/partners", label: "شركاء النجاح" },
   { to: "/structure", label: "مثمرينا" },
+  { to: "/featured", label: "المتميزون" },
 ] as const;
 
 // Partners listed in Ethmar's profile. `logo` stays undefined until official logo files are provided.
