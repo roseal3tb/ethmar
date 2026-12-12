@@ -2,6 +2,7 @@
 // Configure with edge-function secrets: SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, MAIL_FROM.
 // When they are missing, `mailConfigured()` is false and callers fall back (e.g. return the link).
 import nodemailer from "npm:nodemailer@6.9.16";
+import { resolvePortalOrigin } from "./origin.ts";
 import { SITE } from "./template.ts";
 
 export function mailConfigured(): boolean {
@@ -52,17 +53,15 @@ export const json = (body: unknown, status = 200) =>
   });
 
 /**
- * The portal's address for links in emails: the calling browser's origin when it is one of ours
- * (production, its Vercel previews, or a local dev server), otherwise the production site.
+ * The portal's address for links in emails. Uses the calling browser's origin only when it is
+ * exactly the production site or listed in PORTAL_EXTRA_ORIGINS (comma-separated, e.g. a preview
+ * domain the team owns). Local dev servers are accepted only with ALLOW_LOCAL_ORIGIN=1.
  * Never trust an arbitrary Origin header: a link with a sign-in token must not point elsewhere.
  */
 export function portalOrigin(req: Request): string {
-  const fallback = Deno.env.get("PORTAL_URL") ?? SITE;
-  const o = req.headers.get("origin") ?? "";
-  const ours =
-    o === SITE ||
-    o === fallback ||
-    /^https:\/\/ethmarspp(-[a-z0-9-]+)?\.vercel\.app$/.test(o) ||
-    /^http:\/\/(localhost|127\.0\.0\.1):\d{2,5}$/.test(o);
-  return ours ? o : fallback;
+  return resolvePortalOrigin(req.headers.get("origin"), {
+    fallback: Deno.env.get("PORTAL_URL") ?? SITE,
+    extra: (Deno.env.get("PORTAL_EXTRA_ORIGINS") ?? "").split(",").filter(Boolean),
+    allowLocal: Deno.env.get("ALLOW_LOCAL_ORIGIN") === "1",
+  });
 }

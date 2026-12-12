@@ -40,7 +40,6 @@ const ease = [0.22, 1, 0.36, 1] as const;
 /* ------------------------------------------------------------------ Hero */
 
 export function Hero() {
-  const reduce = useReducedMotion();
   return (
     <section className="bg-hero grain relative flex min-h-[100svh] items-center overflow-hidden pb-28 pt-32 text-ivory lg:pt-28">
       <div
@@ -54,80 +53,80 @@ export function Hero() {
 
       <div className="relative mx-auto grid w-full max-w-7xl items-center gap-14 px-5 lg:grid-cols-12">
         <div className="lg:col-span-7">
-          <Reveal>
-            <p className="mb-7 inline-flex items-center gap-2.5 rounded-full border border-ivory/15 bg-ivory/5 px-4 py-1.5 text-sm text-mint backdrop-blur">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-mint/60 motion-reduce:hidden" />
-                <span className="relative h-2 w-2 rounded-full bg-mint" />
-              </span>
-              أول مبادرة طلابية للوعي المالي · جامعة الملك سعود
-            </p>
-          </Reveal>
-          <h1 className="text-balance font-display text-[2.6rem] font-black leading-[1.18] sm:text-6xl lg:text-[4.6rem]">
+          {/* Above the fold: CSS entrance only, so the hero is readable straight from the server HTML. */}
+          <p className="animate-rise mb-7 inline-flex items-center gap-2.5 rounded-full border border-ivory/15 bg-ivory/5 px-4 py-1.5 text-sm text-mint backdrop-blur">
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-mint/60 motion-reduce:hidden" />
+              <span className="relative h-2 w-2 rounded-full bg-mint" />
+            </span>
+            أول مبادرة طلابية للوعي المالي · جامعة الملك سعود
+          </p>
+          <h1 className="text-balance font-display text-[2.6rem] font-black leading-[1.5] sm:text-6xl lg:text-[4.6rem]">
             {["صناعة جيل", "واعٍ", "ومتمكن ماليًا"].map((w, i) => (
               <Fragment key={w}>
-                <motion.span
-                  className={cn("inline-block", i === 1 && "relative text-mint")}
-                  initial={reduce ? false : { opacity: 0, y: 34, filter: "blur(8px)" }}
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                  transition={{ duration: 0.9, delay: 0.1 + i * 0.14, ease }}
+                <span
+                  className={cn("animate-rise inline-block", i === 1 && "relative text-mint")}
+                  style={{ animationDelay: `${0.1 + i * 0.14}s` }}
                 >
                   {w}
                   {i === 1 && (
                     <svg
-                      className="absolute -bottom-2 start-0 h-3 w-full text-gold"
+                      className="absolute -bottom-[0.44em] start-0 h-3 w-full text-gold"
                       viewBox="0 0 100 12"
                       preserveAspectRatio="none"
                       aria-hidden
                     >
-                      <motion.path
+                      <path
                         d="M2 9 C 30 2, 70 2, 98 7"
                         fill="none"
                         stroke="currentColor"
                         strokeWidth="2.5"
                         strokeLinecap="round"
-                        initial={reduce ? false : { pathLength: 0 }}
-                        animate={{ pathLength: 1 }}
-                        transition={{ duration: 1, delay: 0.8, ease }}
+                        pathLength={100}
+                        strokeDasharray="100"
+                        className="animate-draw [animation-delay:0.8s]"
                       />
                     </svg>
                   )}
-                </motion.span>
+                </span>
                 {i < 2 && " "}
               </Fragment>
             ))}
           </h1>
-          <Reveal delay={0.45}>
-            <p className="mt-8 max-w-2xl text-lg leading-relaxed text-ivory/75 md:text-xl">
-              مبادرة إثمار، المبادرة الطلابية الأولى في جامعة الملك سعود الهادفة إلى تعزيز الوعي
-              المالي، وتمكين الجيل الصاعد من اكتساب المعرفة والمهارات اللازمة لصناعة قرارات مالية
-              واعية
-            </p>
-          </Reveal>
-          <Reveal delay={0.55}>
-            <div className="mt-10 flex flex-wrap items-center gap-3">
-              <Button asChild variant="hero" size="xl" className="h-14 px-8 text-base">
-                <Link to="/about">
-                  اكتشف إثمار <ArrowUpLeft />
-                </Link>
-              </Button>
-              <Button asChild variant="heroGhost" size="xl" className="h-14 px-8 text-base">
-                <Link to="/portal">بوابة الأعضاء</Link>
-              </Button>
-            </div>
-          </Reveal>
-          <Reveal delay={0.65}>
-            <ul className="mt-12 flex flex-wrap gap-x-8 gap-y-3 border-t border-ivory/10 pt-6 text-sm text-ivory/60">
-              <li className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 rotate-45 bg-copper" aria-hidden />
-                تحت مظلة برنامج الشراكة الطلابية
-              </li>
-              <li className="flex items-center gap-2">
-                <Award className="h-4 w-4 text-gold" aria-hidden />
-                {awards[0]}
-              </li>
-            </ul>
-          </Reveal>
+          <p
+            className="animate-rise mt-8 max-w-2xl text-lg leading-relaxed text-ivory/75 md:text-xl"
+            style={{ animationDelay: "0.45s" }}
+          >
+            مبادرة إثمار، المبادرة الطلابية الأولى في جامعة الملك سعود الهادفة إلى تعزيز الوعي
+            المالي، وتمكين الجيل الصاعد من اكتساب المعرفة والمهارات اللازمة لصناعة قرارات مالية
+            واعية
+          </p>
+          <div
+            className="animate-rise mt-10 flex flex-wrap items-center gap-3"
+            style={{ animationDelay: "0.55s" }}
+          >
+            <Button asChild variant="hero" size="xl" className="h-14 px-8 text-base">
+              <Link to="/about">
+                اكتشف إثمار <ArrowUpLeft />
+              </Link>
+            </Button>
+            <Button asChild variant="heroGhost" size="xl" className="h-14 px-8 text-base">
+              <Link to="/portal">بوابة الأعضاء</Link>
+            </Button>
+          </div>
+          <ul
+            className="animate-rise mt-12 flex flex-wrap gap-x-8 gap-y-3 border-t border-ivory/10 pt-6 text-sm text-ivory/60"
+            style={{ animationDelay: "0.65s" }}
+          >
+            <li className="flex items-center gap-2">
+              <span className="h-1.5 w-1.5 rotate-45 bg-copper" aria-hidden />
+              تحت مظلة برنامج الشراكة الطلابية
+            </li>
+            <li className="flex items-center gap-2">
+              <Award className="h-4 w-4 text-gold" aria-hidden />
+              {awards[0]}
+            </li>
+          </ul>
         </div>
 
         <div className="lg:col-span-5">
@@ -143,13 +142,9 @@ const objIcons = [Compass, Megaphone, Rocket, LineChart];
 
 /** Glowing emblem echoing Ethmar's profile: the logo at the centre, the four objectives orbiting it. */
 function HeroEmblem() {
-  const reduce = useReducedMotion();
   return (
-    <motion.div
-      initial={reduce ? false : { opacity: 0, scale: 0.92 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 1.2, delay: 0.3, ease }}
-      className="relative mx-auto aspect-square w-full max-w-[19rem] sm:max-w-sm lg:max-w-[28rem]"
+    <div
+      className="animate-zoom-soft relative mx-auto aspect-square w-full max-w-[19rem] [animation-delay:0.3s] sm:max-w-sm lg:max-w-[28rem]"
       aria-hidden
     >
       <div className="absolute inset-[6%] animate-glow rounded-full bg-mint/20 blur-3xl" />
@@ -191,7 +186,7 @@ function HeroEmblem() {
         <img src={logoOnDark} alt="" className="w-[46%] select-none" />
       </div>
       <span className="absolute end-[4%] top-[12%] h-2.5 w-2.5 rotate-45 bg-copper" />
-    </motion.div>
+    </div>
   );
 }
 
@@ -265,17 +260,13 @@ export function Impact() {
 export function AboutIntro() {
   return (
     <section className="mx-auto max-w-7xl px-5 pb-6 pt-20">
-      <div className="grid gap-10 lg:grid-cols-12">
-        <Reveal className="lg:col-span-5">
-          <SectionHead eyebrow="من نحن" title="مبادرة طلابية تصنع وعيًا ماليًا" />
-        </Reveal>
-        <Reveal delay={0.1} className="lg:col-span-7">
-          <p className="font-display text-xl font-bold leading-loose text-primary md:text-2xl">
-            {aboutIntro}
-          </p>
-          <p className="mt-4 text-lg leading-relaxed text-muted-foreground">{aboutIntroMore}</p>
-        </Reveal>
-      </div>
+      {/* The page hero above already carries the «من نحن» heading; this block is its opening text. */}
+      <Reveal className="max-w-4xl">
+        <p className="font-display text-xl font-bold leading-loose text-primary md:text-2xl">
+          {aboutIntro}
+        </p>
+        <p className="mt-4 text-lg leading-relaxed text-muted-foreground">{aboutIntroMore}</p>
+      </Reveal>
       <div className="mt-12 grid gap-4 md:grid-cols-2">
         {audience.map((a, i) => (
           <Reveal key={a.title} delay={i * 0.08}>

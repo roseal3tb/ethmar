@@ -1,25 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { pageHead } from "@/lib/seo";
 import { FeaturedSpotlight } from "@/components/site/FeaturedSpotlight";
 import { PublicLayout } from "@/components/site/PublicLayout";
 import { About, Hero, Impact, Objectives, Partners, Projects } from "@/components/site/Sections";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "مبادرة إثمار | صناعة جيل واعٍ ومتمكن ماليًا" },
-      {
-        name: "description",
-        content: "إثمار، المبادرة الطلابية الأولى في جامعة الملك سعود لتعزيز الوعي المالي",
-      },
-      { property: "og:title", content: "مبادرة إثمار | صناعة جيل واعٍ ومتمكن ماليًا" },
-      {
-        property: "og:description",
-        content: "إثمار، المبادرة الطلابية الأولى في جامعة الملك سعود لتعزيز الوعي المالي",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: () =>
+    pageHead({
+      title: "مبادرة إثمار | صناعة جيل واعٍ ومتمكن ماليًا",
+      description: "إثمار، المبادرة الطلابية الأولى في جامعة الملك سعود لتعزيز الوعي المالي",
+      path: "/",
+    }),
   component: Index,
 });
 

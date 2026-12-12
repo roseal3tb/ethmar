@@ -11,14 +11,19 @@ import {
   ShieldCheck,
   UserX,
 } from "lucide-react";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { lazy, Suspense, useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { Wordmark } from "@/components/site/Wordmark";
-import { api, usingMock } from "@/lib/portal/api";
+import { api } from "@/lib/portal/api";
 import { errorMessage } from "@/lib/portal/errors";
-import { MOCK_LOGINS, MOCK_PASSWORD } from "@/lib/portal/mock-api";
 import { useSession } from "@/lib/portal/session";
 import { EASE } from "./ui";
+
+// Same build-time constant as `usingMock`, written inline so production builds drop the import.
+const MockPicker =
+  import.meta.env.VITE_PORTAL_MOCK === "1" || import.meta.env.MODE === "test"
+    ? lazy(() => import("./MockPicker"))
+    : null;
 
 function AuthFrame({ children, side }: { children: ReactNode; side?: ReactNode | undefined }) {
   return (
@@ -358,35 +363,17 @@ function LoginForm({
           <span className="text-[var(--p-dim)]">ما وصلتك دعوة؟ كلّم قائدك</span>
         </div>
       </form>
-      {usingMock && (
-        <MockPicker
-          onPick={(e) => {
-            setEmail(e);
-            setPassword(MOCK_PASSWORD);
-          }}
-        />
+      {MockPicker && (
+        <Suspense fallback={null}>
+          <MockPicker
+            onPick={(e, pw) => {
+              setEmail(e);
+              setPassword(pw);
+            }}
+          />
+        </Suspense>
       )}
     </>
-  );
-}
-
-function MockPicker({ onPick }: { onPick: (email: string) => void }) {
-  return (
-    <div className="p-well mt-4 p-4 text-sm">
-      <p className="mb-3 font-bold text-[var(--p-gold-soft)]">نسخة معاينة — اختر حسابًا تجريبيًا</p>
-      <div className="flex flex-wrap gap-2">
-        {Object.entries(MOCK_LOGINS).map(([email, name]) => (
-          <button
-            key={email}
-            type="button"
-            onClick={() => onPick(email)}
-            className="p-btn-ghost min-h-9 px-3 text-[13px]"
-          >
-            {name}
-          </button>
-        ))}
-      </div>
-    </div>
   );
 }
 

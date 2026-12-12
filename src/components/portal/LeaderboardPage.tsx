@@ -42,8 +42,6 @@ export function LeaderboardPage() {
   const today = todayISO();
   const sem = summary.data?.semester;
 
-
-
   const monthLb = useLeaderboard(board, monthStart(today), today);
   const monthEmpty = !!monthLb.data && !monthLb.data.some((r) => r.rank != null);
   const period: Period = picked ?? (monthEmpty ? "semester" : "month");

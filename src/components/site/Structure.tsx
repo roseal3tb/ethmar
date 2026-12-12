@@ -23,6 +23,7 @@ import {
   type StructCommittee,
   type StructPerson,
 } from "@/data/structure";
+import { initials, members, teams as teamsCount } from "@/lib/arabic";
 import { cn } from "@/lib/utils";
 import { Reveal } from "./Reveal";
 
@@ -50,12 +51,6 @@ const ROLE_TITLE: Record<string, string> = {
   member: "عضو",
 };
 const titleOf = (p: StructPerson) => p.title ?? ROLE_TITLE[p.role] ?? "";
-const initials = (name: string) => {
-  const parts = name.trim().split(/\s+/);
-  const first = parts[0]!.replace(/^ال/, "")[0] ?? "";
-  const last = parts.length > 1 ? (parts[parts.length - 1]!.replace(/^ال/, "")[0] ?? "") : "";
-  return first + last;
-};
 const inCommittee = (id: string) => structurePeople.filter((p) => p.committee_id === id);
 
 function Avatar({
@@ -307,7 +302,8 @@ function CommitteeCard({
           </span>
           <b className="font-display leading-snug">{c.title}</b>
           <span className="text-xs text-muted-foreground">
-            {people.length} عضو{teams.length ? ` · ${teams.length} فرق` : ""}
+            {members(people.length)}
+            {teams.length ? ` · ${teamsCount(teams.length)}` : ""}
           </span>
           {lead && (
             <span className="mt-auto flex items-center gap-1 pt-1 text-xs text-mint/85">
@@ -345,7 +341,7 @@ function CommitteeDetail({ c }: { c: StructCommittee }) {
           <h3 className="font-display text-2xl font-extrabold">{c.title}</h3>
           {c.description && <p className="mt-1 text-muted-foreground">{c.description}</p>}
         </div>
-        <span className="text-sm text-muted-foreground">{people.length} عضو</span>
+        <span className="text-sm text-muted-foreground">{members(people.length)}</span>
       </div>
 
       <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -376,7 +372,7 @@ function CommitteeDetail({ c }: { c: StructCommittee }) {
           <div key={t.id} className="mt-7">
             <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2">
               <h4 className="font-display text-lg font-bold">{t.name}</h4>
-              <span className="text-xs text-muted-foreground">{tm.length} عضو</span>
+              <span className="text-xs text-muted-foreground">{members(tm.length)}</span>
               <span aria-hidden className="hidden h-px flex-1 bg-border sm:block" />
             </div>
             <div className="mb-3 flex flex-wrap gap-2">

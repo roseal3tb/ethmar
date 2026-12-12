@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { pageHead } from "@/lib/seo";
 import { PublicLayout, PageHero } from "@/components/site/PublicLayout";
 import { StructureTree } from "@/components/site/Structure";
 import { structureTerm } from "@/data/site";
@@ -7,16 +8,7 @@ const title = "مثمرينا | مبادرة إثمار";
 const description = "مثمرينا: قيادة مبادرة إثمار ولجانها وفرق العمل وقادتها";
 
 export const Route = createFileRoute("/structure")({
-  head: () => ({
-    meta: [
-      { title },
-      { name: "description", content: description },
-      { property: "og:title", content: title },
-      { property: "og:description", content: description },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: () => pageHead({ title: title, description: description, path: "/structure" }),
   component: Page,
 });
 

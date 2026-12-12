@@ -11,11 +11,12 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
-import { Route as FeaturedRouteImport } from './routes/featured'
 import { Route as PartnersRouteImport } from './routes/partners'
 import { Route as PortalRouteImport } from './routes/portal'
 import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as StructureRouteImport } from './routes/structure'
+import { Route as FeaturedIndexRouteImport } from './routes/featured.index'
+import { Route as FeaturedPeriodRouteImport } from './routes/featured.$period'
 import { Route as PortalIndexRouteImport } from './routes/portal/index'
 import { Route as PortalAccountsRouteImport } from './routes/portal/accounts'
 import { Route as PortalCommunityRouteImport } from './routes/portal/community'
@@ -27,6 +28,8 @@ import { Route as PortalStatsRouteImport } from './routes/portal/stats'
 import { Route as PortalTasksRouteImport } from './routes/portal/tasks'
 import { Route as VerifyIndexRouteImport } from './routes/verify.index'
 import { Route as VerifyCodeRouteImport } from './routes/verify.$code'
+import { Route as FeaturedPeriodIndexRouteImport } from './routes/featured.$period.index'
+import { Route as FeaturedPeriodIdRouteImport } from './routes/featured.$period.$id'
 import { Route as PortalProjectsIndexRouteImport } from './routes/portal/projects.index'
 import { Route as PortalProjectsIdRouteImport } from './routes/portal/projects.$id'
 import { Route as PortalSurveysIndexRouteImport } from './routes/portal/surveys.index'
@@ -40,11 +43,6 @@ const IndexRoute = IndexRouteImport.update({
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const FeaturedRoute = FeaturedRouteImport.update({
-  id: '/featured',
-  path: '/featured',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PartnersRoute = PartnersRouteImport.update({
@@ -65,6 +63,16 @@ const ProjectsRoute = ProjectsRouteImport.update({
 const StructureRoute = StructureRouteImport.update({
   id: '/structure',
   path: '/structure',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FeaturedIndexRoute = FeaturedIndexRouteImport.update({
+  id: '/featured/',
+  path: '/featured/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FeaturedPeriodRoute = FeaturedPeriodRouteImport.update({
+  id: '/featured/$period',
+  path: '/featured/$period',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PortalIndexRoute = PortalIndexRouteImport.update({
@@ -122,6 +130,16 @@ const VerifyCodeRoute = VerifyCodeRouteImport.update({
   path: '/verify/$code',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FeaturedPeriodIndexRoute = FeaturedPeriodIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => FeaturedPeriodRoute,
+} as any)
+const FeaturedPeriodIdRoute = FeaturedPeriodIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => FeaturedPeriodRoute,
+} as any)
 const PortalProjectsIndexRoute = PortalProjectsIndexRouteImport.update({
   id: '/projects/',
   path: '/projects/',
@@ -146,11 +164,11 @@ const PortalSurveysIdRoute = PortalSurveysIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/featured': typeof FeaturedRoute
   '/partners': typeof PartnersRoute
   '/portal': typeof PortalRouteWithChildren
   '/projects': typeof ProjectsRoute
   '/structure': typeof StructureRoute
+  '/featured/$period': typeof FeaturedPeriodRouteWithChildren
   '/portal/accounts': typeof PortalAccountsRoute
   '/portal/community': typeof PortalCommunityRoute
   '/portal/hours': typeof PortalHoursRoute
@@ -160,17 +178,19 @@ export interface FileRoutesByFullPath {
   '/portal/stats': typeof PortalStatsRoute
   '/portal/tasks': typeof PortalTasksRoute
   '/verify/$code': typeof VerifyCodeRoute
+  '/featured/': typeof FeaturedIndexRoute
   '/portal/': typeof PortalIndexRoute
   '/verify/': typeof VerifyIndexRoute
+  '/featured/$period/$id': typeof FeaturedPeriodIdRoute
   '/portal/projects/$id': typeof PortalProjectsIdRoute
   '/portal/surveys/$id': typeof PortalSurveysIdRoute
+  '/featured/$period/': typeof FeaturedPeriodIndexRoute
   '/portal/projects/': typeof PortalProjectsIndexRoute
   '/portal/surveys/': typeof PortalSurveysIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/featured': typeof FeaturedRoute
   '/partners': typeof PartnersRoute
   '/projects': typeof ProjectsRoute
   '/structure': typeof StructureRoute
@@ -183,10 +203,13 @@ export interface FileRoutesByTo {
   '/portal/stats': typeof PortalStatsRoute
   '/portal/tasks': typeof PortalTasksRoute
   '/verify/$code': typeof VerifyCodeRoute
+  '/featured': typeof FeaturedIndexRoute
   '/portal': typeof PortalIndexRoute
   '/verify': typeof VerifyIndexRoute
+  '/featured/$period/$id': typeof FeaturedPeriodIdRoute
   '/portal/projects/$id': typeof PortalProjectsIdRoute
   '/portal/surveys/$id': typeof PortalSurveysIdRoute
+  '/featured/$period': typeof FeaturedPeriodIndexRoute
   '/portal/projects': typeof PortalProjectsIndexRoute
   '/portal/surveys': typeof PortalSurveysIndexRoute
 }
@@ -194,11 +217,11 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/featured': typeof FeaturedRoute
   '/partners': typeof PartnersRoute
   '/portal': typeof PortalRouteWithChildren
   '/projects': typeof ProjectsRoute
   '/structure': typeof StructureRoute
+  '/featured/$period': typeof FeaturedPeriodRouteWithChildren
   '/portal/accounts': typeof PortalAccountsRoute
   '/portal/community': typeof PortalCommunityRoute
   '/portal/hours': typeof PortalHoursRoute
@@ -208,10 +231,13 @@ export interface FileRoutesById {
   '/portal/stats': typeof PortalStatsRoute
   '/portal/tasks': typeof PortalTasksRoute
   '/verify/$code': typeof VerifyCodeRoute
+  '/featured/': typeof FeaturedIndexRoute
   '/portal/': typeof PortalIndexRoute
   '/verify/': typeof VerifyIndexRoute
+  '/featured/$period/$id': typeof FeaturedPeriodIdRoute
   '/portal/projects/$id': typeof PortalProjectsIdRoute
   '/portal/surveys/$id': typeof PortalSurveysIdRoute
+  '/featured/$period/': typeof FeaturedPeriodIndexRoute
   '/portal/projects/': typeof PortalProjectsIndexRoute
   '/portal/surveys/': typeof PortalSurveysIndexRoute
 }
@@ -220,11 +246,11 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
-    | '/featured'
     | '/partners'
     | '/portal'
     | '/projects'
     | '/structure'
+    | '/featured/$period'
     | '/portal/accounts'
     | '/portal/community'
     | '/portal/hours'
@@ -234,17 +260,19 @@ export interface FileRouteTypes {
     | '/portal/stats'
     | '/portal/tasks'
     | '/verify/$code'
+    | '/featured/'
     | '/portal/'
     | '/verify/'
+    | '/featured/$period/$id'
     | '/portal/projects/$id'
     | '/portal/surveys/$id'
+    | '/featured/$period/'
     | '/portal/projects/'
     | '/portal/surveys/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about'
-    | '/featured'
     | '/partners'
     | '/projects'
     | '/structure'
@@ -257,21 +285,24 @@ export interface FileRouteTypes {
     | '/portal/stats'
     | '/portal/tasks'
     | '/verify/$code'
+    | '/featured'
     | '/portal'
     | '/verify'
+    | '/featured/$period/$id'
     | '/portal/projects/$id'
     | '/portal/surveys/$id'
+    | '/featured/$period'
     | '/portal/projects'
     | '/portal/surveys'
   id:
     | '__root__'
     | '/'
     | '/about'
-    | '/featured'
     | '/partners'
     | '/portal'
     | '/projects'
     | '/structure'
+    | '/featured/$period'
     | '/portal/accounts'
     | '/portal/community'
     | '/portal/hours'
@@ -281,10 +312,13 @@ export interface FileRouteTypes {
     | '/portal/stats'
     | '/portal/tasks'
     | '/verify/$code'
+    | '/featured/'
     | '/portal/'
     | '/verify/'
+    | '/featured/$period/$id'
     | '/portal/projects/$id'
     | '/portal/surveys/$id'
+    | '/featured/$period/'
     | '/portal/projects/'
     | '/portal/surveys/'
   fileRoutesById: FileRoutesById
@@ -292,12 +326,13 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
-  FeaturedRoute: typeof FeaturedRoute
   PartnersRoute: typeof PartnersRoute
   PortalRoute: typeof PortalRouteWithChildren
   ProjectsRoute: typeof ProjectsRoute
   StructureRoute: typeof StructureRoute
+  FeaturedPeriodRoute: typeof FeaturedPeriodRouteWithChildren
   VerifyCodeRoute: typeof VerifyCodeRoute
+  FeaturedIndexRoute: typeof FeaturedIndexRoute
   VerifyIndexRoute: typeof VerifyIndexRoute
 }
 
@@ -315,13 +350,6 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof AboutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/featured': {
-      id: '/featured'
-      path: '/featured'
-      fullPath: '/featured'
-      preLoaderRoute: typeof FeaturedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/partners': {
@@ -350,6 +378,20 @@ declare module '@tanstack/react-router' {
       path: '/structure'
       fullPath: '/structure'
       preLoaderRoute: typeof StructureRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/featured/': {
+      id: '/featured/'
+      path: '/featured'
+      fullPath: '/featured/'
+      preLoaderRoute: typeof FeaturedIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/featured/$period': {
+      id: '/featured/$period'
+      path: '/featured/$period'
+      fullPath: '/featured/$period'
+      preLoaderRoute: typeof FeaturedPeriodRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/portal/': {
@@ -429,6 +471,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VerifyCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/featured/$period/': {
+      id: '/featured/$period/'
+      path: '/'
+      fullPath: '/featured/$period/'
+      preLoaderRoute: typeof FeaturedPeriodIndexRouteImport
+      parentRoute: typeof FeaturedPeriodRoute
+    }
+    '/featured/$period/$id': {
+      id: '/featured/$period/$id'
+      path: '/$id'
+      fullPath: '/featured/$period/$id'
+      preLoaderRoute: typeof FeaturedPeriodIdRouteImport
+      parentRoute: typeof FeaturedPeriodRoute
+    }
     '/portal/projects/': {
       id: '/portal/projects/'
       path: '/projects'
@@ -495,15 +551,30 @@ const PortalRouteChildren: PortalRouteChildren = {
 const PortalRouteWithChildren =
   PortalRoute._addFileChildren(PortalRouteChildren)
 
+interface FeaturedPeriodRouteChildren {
+  FeaturedPeriodIdRoute: typeof FeaturedPeriodIdRoute
+  FeaturedPeriodIndexRoute: typeof FeaturedPeriodIndexRoute
+}
+
+const FeaturedPeriodRouteChildren: FeaturedPeriodRouteChildren = {
+  FeaturedPeriodIdRoute: FeaturedPeriodIdRoute,
+  FeaturedPeriodIndexRoute: FeaturedPeriodIndexRoute,
+}
+
+const FeaturedPeriodRouteWithChildren = FeaturedPeriodRoute._addFileChildren(
+  FeaturedPeriodRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
-  FeaturedRoute: FeaturedRoute,
   PartnersRoute: PartnersRoute,
   PortalRoute: PortalRouteWithChildren,
   ProjectsRoute: ProjectsRoute,
   StructureRoute: StructureRoute,
+  FeaturedPeriodRoute: FeaturedPeriodRouteWithChildren,
   VerifyCodeRoute: VerifyCodeRoute,
+  FeaturedIndexRoute: FeaturedIndexRoute,
   VerifyIndexRoute: VerifyIndexRoute,
 }
 export const routeTree = rootRouteImport

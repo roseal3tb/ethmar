@@ -8,15 +8,21 @@ import { RegistrationDialog } from "./RegistrationDialog";
 import { SocialLinks } from "./SocialIcons";
 import { cn } from "@/lib/utils";
 
-// Header items: الرئيسية · التسجيل · مثمرينا · المتميزون (+ بوابة الأعضاء button)
+// Header items: every public page is one click away (+ بوابة الأعضاء button)
 type Item =
-  | { kind: "link"; to: "/" | "/structure" | "/featured"; label: string }
+  | {
+      kind: "link";
+      to: "/" | "/about" | "/projects" | "/structure" | "/featured";
+      label: string;
+    }
   | { kind: "register"; label: string };
 const items: Item[] = [
   { kind: "link", to: "/", label: "الرئيسية" },
-  { kind: "register", label: "التسجيل" },
+  { kind: "link", to: "/about", label: "من نحن" },
+  { kind: "link", to: "/projects", label: "مشاريعنا" },
   { kind: "link", to: "/structure", label: "مثمرينا" },
   { kind: "link", to: "/featured", label: "المتميزون" },
+  { kind: "register", label: "التسجيل" },
 ];
 
 export function SiteHeader() {
@@ -75,11 +81,7 @@ export function SiteHeader() {
         تخطَّ إلى المحتوى
       </a>
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5">
-        <Link
-          to="/"
-          aria-label="إثمار — الرئيسية"
-          className="shrink-0 rounded-lg transition-opacity hover:opacity-85"
-        >
+        <Link to="/" className="shrink-0 rounded-lg transition-opacity hover:opacity-85">
           <Wordmark size={scrolled ? "sm" : "md"} />
         </Link>
 
@@ -94,7 +96,7 @@ export function SiteHeader() {
                   key="register"
                   type="button"
                   onClick={() => setReg(true)}
-                  className="relative rounded-full px-5 py-2 text-sm font-medium text-ivory/75 transition-colors hover:bg-ivory/[0.07] hover:text-ivory"
+                  className="relative rounded-full px-4 py-2 text-sm font-medium text-ivory/75 transition-colors hover:bg-ivory/[0.07] hover:text-ivory xl:px-5"
                 >
                   {it.label}
                 </button>
@@ -107,7 +109,7 @@ export function SiteHeader() {
                 to={it.to}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative rounded-full px-5 py-2 text-sm font-medium transition-colors",
+                  "relative rounded-full px-4 py-2 text-sm font-medium transition-colors xl:px-5",
                   active ? "text-deep" : "text-ivory/75 hover:bg-ivory/[0.07] hover:text-ivory",
                 )}
               >

@@ -1,10 +1,15 @@
 // Official public content for Ethmar. Edit here to update the public website.
 
+/** Public address of the site: canonical links, share links and certificate QR codes. */
+export const siteUrl = (
+  (import.meta.env?.VITE_SITE_URL as string | undefined) ?? "https://ethmarspp.vercel.app"
+).replace(/\/$/, "");
+
 // The structure itself (committees, teams, people) lives in src/data/structure.ts.
 export const structureTerm = "الفصل الدراسي الأول 1448 — 2026";
 
 export const contact = {
-  email: "ETHMAR.SPP@GMAIL.COM",
+  email: "ethmar.spp@gmail.com",
   handle: "@ETHMAR_SPP",
 };
 
@@ -29,7 +34,7 @@ export const audience = [
   { title: "المجتمع بكل فئاته", text: "جميع طبقات المجتمع، خصوصًا المهتمين في المجال المالي" },
   {
     title: "طلاب جامعة الملك سعود",
-    text: "طلاب وطالبات جامعة الملك سعود الذين يتجاوز عددهم ٦٣ ألف طالب",
+    text: "طلاب وطالبات جامعة الملك سعود الذين يتجاوز عددهم 63 ألف طالب وطالبة",
   },
 ];
 
@@ -122,14 +127,7 @@ export const projects: Project[] = [
   },
 ];
 
-// Header: الرئيسية · التسجيل (dialog) · مثمرينا · المتميزون · بوابة الأعضاء (button)
-export const headerNav = [
-  { to: "/", label: "الرئيسية" },
-  { to: "/structure", label: "مثمرينا" },
-  { to: "/featured", label: "المتميزون" },
-] as const;
-
-// Full list of public pages (footer). Registration opens the closed-registration dialog
+// Full list of public pages (header and footer). Registration opens the closed-registration dialog
 export const siteNav = [
   { to: "/", label: "الرئيسية" },
   { to: "/about", label: "من نحن" },

@@ -4,7 +4,6 @@ import { ChevronLeft } from "lucide-react";
 import logoOnDark from "@/assets/ethmar-logo-light.png";
 import { SiteHeader } from "./SiteHeader";
 import { SiteFooter } from "./SiteFooter";
-import { Reveal } from "./Reveal";
 import { PageTransition } from "./PageTransition";
 
 export function PublicLayout({ children }: { children: ReactNode }) {
@@ -41,7 +40,7 @@ export function PageHero({
         className="pointer-events-none absolute -end-16 bottom-10 hidden w-[34rem] select-none opacity-[0.06] md:block"
       />
       <div className="relative mx-auto max-w-7xl px-5">
-        <Reveal>
+        <div className="animate-rise">
           <nav
             aria-label="مسار التصفح"
             className="mb-5 flex items-center gap-1.5 text-sm text-ivory/60"
@@ -54,16 +53,20 @@ export function PageHero({
               {eyebrow}
             </span>
           </nav>
-        </Reveal>
-        <Reveal delay={0.08}>
-          <h1 className="text-balance max-w-3xl text-4xl font-black leading-[1.2] md:text-6xl">
-            {title}
-          </h1>
-        </Reveal>
+        </div>
+        <h1
+          className="animate-rise text-balance max-w-3xl text-4xl font-black leading-[1.3] md:text-6xl"
+          style={{ animationDelay: "0.08s" }}
+        >
+          {title}
+        </h1>
         {text && (
-          <Reveal delay={0.16}>
-            <p className="mt-5 max-w-2xl text-lg leading-relaxed text-ivory/75">{text}</p>
-          </Reveal>
+          <p
+            className="animate-rise mt-5 max-w-2xl text-lg leading-relaxed text-ivory/75"
+            style={{ animationDelay: "0.16s" }}
+          >
+            {text}
+          </p>
         )}
       </div>
       <Wave />

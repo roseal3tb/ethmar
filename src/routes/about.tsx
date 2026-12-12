@@ -1,21 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { pageHead } from "@/lib/seo";
 import { PublicLayout, PageHero } from "@/components/site/PublicLayout";
 import { About, AboutIntro, Objectives, Impact } from "@/components/site/Sections";
 
 export const Route = createFileRoute("/about")({
-  head: () => ({
-    meta: [
-      { title: "من نحن | مبادرة إثمار" },
-      { name: "description", content: "رؤية إثمار ورسالتها وأهدافها في تعزيز الوعي المالي" },
-      { property: "og:title", content: "من نحن | مبادرة إثمار" },
-      {
-        property: "og:description",
-        content: "رؤية إثمار ورسالتها وأهدافها في تعزيز الوعي المالي",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: () =>
+    pageHead({
+      title: "من نحن | مبادرة إثمار",
+      description: "رؤية إثمار ورسالتها وأهدافها في تعزيز الوعي المالي",
+      path: "/about",
+    }),
   component: Page,
 });
 

@@ -27,7 +27,7 @@ export function RegistrationDialog({
             التسجيل مغلق حاليًا
           </DialogTitle>
           <DialogDescription className="mt-2 text-center text-base leading-relaxed text-muted-foreground">
-            تابع حساباتنا عشان يوصلك الخبر أول ما يفتح التسجيل
+            يُعلَن عن فتح التسجيل في حساباتنا الرسمية أولًا، تابعها ليصلك الإعلان فور صدوره.
           </DialogDescription>
 
           <ul className="mt-6 grid gap-2">
@@ -56,12 +56,23 @@ export function RegistrationDialog({
             ))}
           </ul>
 
+          <p className="mt-5 text-sm text-muted-foreground">
+            للاستفسار:{" "}
+            <a
+              href={`mailto:${contact.email}`}
+              dir="ltr"
+              className="font-bold text-primary underline-offset-4 hover:underline"
+            >
+              {contact.email}
+            </a>
+          </p>
+
           <Button
             variant="ghost"
-            className="mt-4 w-full rounded-full"
+            className="mt-3 w-full rounded-full"
             onClick={() => onOpenChange(false)}
           >
-            تمام
+            حسنًا
           </Button>
         </div>
       </DialogContent>

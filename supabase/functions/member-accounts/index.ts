@@ -7,8 +7,12 @@
 // Allowed for whoever `can_manage_account(member)` says: leadership for everyone, committee heads
 // for their committee, team heads for their team's members.
 //
-// If SMTP isn't configured yet the link is returned instead (`emailed: false`), so the
-// leaders can send it themselves. The caller's own token decides who they are.
+// Sign-in and password links are only ever emailed to the member's own address. The single
+// exception: inviting a member who has no login yet while SMTP isn't configured returns the
+// invitation link (`emailed: false`) so the leader can pass it on — there is no existing account
+// behind it to take over. A link for an existing account (sign-in or password reset) is never
+// returned to the caller: without email it fails with `mail_not_configured`.
+// The caller's own token decides who they are.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import {
   cors,
@@ -99,6 +103,9 @@ Deno.serve(async (req) => {
       .maybeSingle();
     if (taken) return json({ error: "email_in_use" }, 409);
 
+    // A sign-in link for an existing login may only reach the member's own inbox.
+    if (member.user_id && !mailConfigured()) return json({ error: "mail_not_configured" }, 503);
+
     // A member who already has a login (e.g. a lost invitation) gets a fresh sign-in link instead.
     let type: "invite" | "magiclink" = member.user_id ? "magiclink" : "invite";
     let { data: link, error } = await admin.auth.admin.generateLink({ type, email });
@@ -160,11 +167,15 @@ Deno.serve(async (req) => {
       email,
       choosePassword ? "حسابك في بوابة أعضاء إثمار جاهز" : "رابط دخولك لبوابة أعضاء إثمار",
       copy,
+      // Only a brand-new login may fall back to handing the link to the leader.
+      !member.user_id,
     );
   }
 
   if (body.action === "reset") {
     if (!member.user_id || !onFile?.email) return json({ error: "no_account" }, 409);
+    // Check before creating a recovery link: it may only reach the member's own inbox.
+    if (!mailConfigured()) return json({ error: "mail_not_configured" }, 503);
     const { data: link, error } = await admin.auth.admin.generateLink({
       type: "recovery",
       email: onFile.email,
@@ -172,32 +183,42 @@ Deno.serve(async (req) => {
     if (error || !link) return json({ error: "reset_failed" }, 500);
     await admin.from("members").update({ must_change_password: true }).eq("id", memberId);
     const actionUrl = `${origin}/portal?token_hash=${link.properties.hashed_token}&type=recovery`;
-    return await deliver(onFile.email, "كلمة مرور جديدة لبوابة أعضاء إثمار", {
-      preheader: "رابط تختار فيه كلمة مرور جديدة لحسابك",
-      hero: "كلمة مرور جديدة",
-      heroSub: "لحسابك في بوابة أعضاء إثمار",
-      eyebrow: `مرحبًا ${firstName}`,
-      heading: "اختر كلمة مرورك الجديدة",
-      intro: "افتح الرابط واختر كلمة مرور جديدة، وبعدها تدخل فيها البوابة على طول",
-      blocks: [card(onFile.email)],
-      textDetails: [place, `بريد الدخول: ${onFile.email}`],
-      button: "اختر كلمة المرور",
-      url: actionUrl,
-      note: "الرابط يشتغل مرة وحدة ولمدة محدودة. إذا ما طلبت هذا، تجاهل الرسالة",
-    });
+    return await deliver(
+      onFile.email,
+      "كلمة مرور جديدة لبوابة أعضاء إثمار",
+      {
+        preheader: "رابط تختار فيه كلمة مرور جديدة لحسابك",
+        hero: "كلمة مرور جديدة",
+        heroSub: "لحسابك في بوابة أعضاء إثمار",
+        eyebrow: `مرحبًا ${firstName}`,
+        heading: "اختر كلمة مرورك الجديدة",
+        intro: "افتح الرابط واختر كلمة مرور جديدة، وبعدها تدخل فيها البوابة على طول",
+        blocks: [card(onFile.email)],
+        textDetails: [place, `بريد الدخول: ${onFile.email}`],
+        button: "اختر كلمة المرور",
+        url: actionUrl,
+        note: "الرابط يشتغل مرة وحدة ولمدة محدودة. إذا ما طلبت هذا، تجاهل الرسالة",
+      },
+      false,
+    );
   }
 
   return json({ error: "unknown_action" }, 400);
 });
 
-async function deliver(email: string, subject: string, copy: EmailCopy) {
-  if (!mailConfigured()) return json({ emailed: false, email, link: copy.url });
+async function deliver(email: string, subject: string, copy: EmailCopy, mayReturnLink: boolean) {
+  if (!mailConfigured())
+    return mayReturnLink
+      ? json({ emailed: false, email, link: copy.url })
+      : json({ error: "mail_not_configured" }, 503);
   try {
     const { html, text } = layout(copy);
     await sendMail(email, subject, html, text);
     return json({ emailed: true, email });
   } catch (e) {
     console.error("mail failed", e);
-    return json({ emailed: false, email, link: copy.url, mail_error: true });
+    return mayReturnLink
+      ? json({ emailed: false, email, link: copy.url, mail_error: true })
+      : json({ error: "mail_failed" }, 502);
   }
 }

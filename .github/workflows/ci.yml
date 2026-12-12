@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  web:
+    name: Type-check, lint, test, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun run lint
+      - run: bun run test
+      - run: bun run build
+      - name: No preview data in the production bundle
+        run: |
+          if grep -rl "ethmar.test" .output/public/assets/*.js; then
+            echo "Preview (mock) data found in the production bundle" && exit 1
+          fi
+      - run: bun audit --audit-level=high --prod
+        continue-on-error: true
+
+  database:
+    name: Permission tests (SQL)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - run: supabase db start
+      - name: Run permission tests
+        # Each test file runs inside one transaction and ends by raising its report (so every
+        # change is rolled back). Pass = the report is there and holds no FAIL line.
+        run: |
+          status=0
+          for f in supabase/tests/*.sql; do
+            echo "▶ $f"
+            out=$(psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -f "$f" 2>&1 || true)
+            echo "$out"
+            if ! echo "$out" | grep -q "PASS"; then echo "::error file=$f::no test report"; status=1; fi
+            if echo "$out" | grep -q "FAIL"; then echo "::error file=$f::failing checks"; status=1; fi
+          done
+          exit $status

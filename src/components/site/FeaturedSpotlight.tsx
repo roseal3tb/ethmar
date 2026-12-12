@@ -3,7 +3,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpLeft, Star } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { featuredMonth, featuredPeriod, type FeaturedPerson } from "@/data/featured";
+import { featuredPeriod, latestFeaturedMonth, type FeaturedPerson } from "@/data/featured";
 import { Reveal } from "./Reveal";
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -14,7 +14,7 @@ const ease = [0.22, 1, 0.36, 1] as const;
  * The full list and certificates live on /featured.
  */
 export function FeaturedSpotlight() {
-  const month = featuredMonth;
+  const month = latestFeaturedMonth;
   // a mouse fans the cards on hover; touch and keyboard toggle them with a press
   const [open, setOpen] = useState(false);
   const [hover, setHover] = useState(false);

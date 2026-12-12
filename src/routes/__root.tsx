@@ -13,24 +13,33 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
+import { PageHero, PublicLayout } from "@/components/site/PublicLayout";
 
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">الصفحة غير موجودة</h2>
-        <p className="mt-2 text-sm text-muted-foreground">الصفحة اللي تبحث عنها غير موجودة</p>
-        <div className="mt-6">
+    <PublicLayout>
+      <PageHero
+        eyebrow="الصفحة غير موجودة"
+        title="لم نجد هذه الصفحة"
+        text="ربما تغيّر الرابط أو انتهت صلاحيته. هذه أقرب الصفحات إلى ما تبحث عنه:"
+      />
+      <section className="mx-auto flex max-w-7xl flex-wrap gap-3 px-5 pb-24 pt-4">
+        {[
+          { to: "/" as const, label: "الرئيسية" },
+          { to: "/featured" as const, label: "المتميّزون" },
+          { to: "/structure" as const, label: "مثمرينا" },
+          { to: "/projects" as const, label: "مشاريعنا" },
+        ].map((l) => (
           <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            key={l.to}
+            to={l.to}
+            className="inline-flex items-center rounded-full border border-ivory/15 bg-ivory/[0.04] px-5 py-2.5 font-bold text-ivory transition hover:border-gold/60 hover:text-gold"
           >
-            الرئيسية
+            {l.label}
           </Link>
-        </div>
-      </div>
-    </div>
+        ))}
+      </section>
+    </PublicLayout>
   );
 }
 
@@ -72,13 +81,11 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          ما قدرنا نفتح الصفحة
-        </h1>
+        <h1 className="text-xl font-semibold tracking-tight text-foreground">تعذّر فتح الصفحة</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           {chunk
-            ? "الموقع تحدّث للتو. حدّث الصفحة وبتفتح لك النسخة الجديدة"
-            : "صار خطأ من عندنا. جرّب مرة ثانية أو ارجع للرئيسية"}
+            ? "صدر تحديث جديد للموقع. حدّث الصفحة لتظهر لك النسخة الجديدة."
+            : "حدث خطأ من جهتنا. حاول مرة أخرى أو عُد إلى الصفحة الرئيسية."}
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
@@ -92,7 +99,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
             }}
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            {chunk ? "تحديث الصفحة" : "حاول مرة ثانية"}
+            {chunk ? "تحديث الصفحة" : "حاول مرة أخرى"}
           </button>
           <a
             href="/"
@@ -108,19 +115,15 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
-    // Replace these placeholders with the app's name and description when first building the app.
-    // Each content route, / included, must still set its own head(). Never add og:image or
-    // twitter:image here: every page without its own would inherit the root's preview image.
+    // Site-wide defaults only. Each content route sets its own title, description, canonical
+    // address and preview image through pageHead() in src/lib/seo.ts.
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "مبادرة إثمار | جامعة الملك سعود" },
       { name: "description", content: "مبادرة إثمار للتوعية المالية في جامعة الملك سعود" },
       { name: "author", content: "مبادرة إثمار" },
-      { property: "og:title", content: "مبادرة إثمار" },
-      { property: "og:description", content: "مبادرة إثمار للتوعية المالية في جامعة الملك سعود" },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
+      { name: "theme-color", content: "#031F19" },
       { name: "twitter:site", content: "@ETHMAR_SPP" },
     ],
     links: [
@@ -128,7 +131,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon.png", type: "image/png" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
     ],
   }),
   shellComponent: RootShell,
