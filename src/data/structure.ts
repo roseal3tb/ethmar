@@ -895,7 +895,7 @@ export const structurePeople: StructPerson[] = [
     extra_titles: [],
   },
   {
-    name: "ساره الزرين",
+    name: "ساره الرزين",
     committee_id: "media",
     team_id: "media-content",
     role: "member",
