@@ -127,7 +127,7 @@ export const projects: Project[] = [
   },
 ];
 
-// Full list of public pages (header and footer). Registration opens the closed-registration dialog
+// Full list of public pages (footer). Registration opens the closed-registration dialog
 export const siteNav = [
   { to: "/", label: "الرئيسية" },
   { to: "/about", label: "من نحن" },

@@ -8,21 +8,15 @@ import { RegistrationDialog } from "./RegistrationDialog";
 import { SocialLinks } from "./SocialIcons";
 import { cn } from "@/lib/utils";
 
-// Header items: every public page is one click away (+ بوابة الأعضاء button)
+// Header items: الرئيسية · التسجيل · مثمرينا · المتميزون (+ بوابة الأعضاء button)
 type Item =
-  | {
-      kind: "link";
-      to: "/" | "/about" | "/projects" | "/structure" | "/featured";
-      label: string;
-    }
+  | { kind: "link"; to: "/" | "/structure" | "/featured"; label: string }
   | { kind: "register"; label: string };
 const items: Item[] = [
   { kind: "link", to: "/", label: "الرئيسية" },
-  { kind: "link", to: "/about", label: "من نحن" },
-  { kind: "link", to: "/projects", label: "مشاريعنا" },
+  { kind: "register", label: "التسجيل" },
   { kind: "link", to: "/structure", label: "مثمرينا" },
   { kind: "link", to: "/featured", label: "المتميزون" },
-  { kind: "register", label: "التسجيل" },
 ];
 
 export function SiteHeader() {
@@ -96,7 +90,7 @@ export function SiteHeader() {
                   key="register"
                   type="button"
                   onClick={() => setReg(true)}
-                  className="relative rounded-full px-4 py-2 text-sm font-medium text-ivory/75 transition-colors hover:bg-ivory/[0.07] hover:text-ivory xl:px-5"
+                  className="relative rounded-full px-5 py-2 text-sm font-medium text-ivory/75 transition-colors hover:bg-ivory/[0.07] hover:text-ivory"
                 >
                   {it.label}
                 </button>
@@ -109,7 +103,7 @@ export function SiteHeader() {
                 to={it.to}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative rounded-full px-4 py-2 text-sm font-medium transition-colors xl:px-5",
+                  "relative rounded-full px-5 py-2 text-sm font-medium transition-colors",
                   active ? "text-deep" : "text-ivory/75 hover:bg-ivory/[0.07] hover:text-ivory",
                 )}
               >
