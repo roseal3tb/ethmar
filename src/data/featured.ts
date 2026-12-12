@@ -12,7 +12,7 @@ export type FeaturedPerson = {
 export type FeaturedMonth = {
   monthName: string;
   year: string;
-  departments: { id: string; name: string }[];
+  departments: { name: string }[];
   people: FeaturedPerson[];
 };
 
@@ -22,9 +22,9 @@ export const featuredMonth: FeaturedMonth | null = {
   monthName: "نوفمبر",
   year: "2026",
   departments: [
-    { id: "committee-media", name: "اللجنة الإعلامية" },
-    { id: "committee-pr", name: "لجنة العلاقات العامة" },
-    { id: "committee-hr", name: "لجنة الموارد البشرية" },
+    { name: "اللجنة الإعلامية" },
+    { name: "لجنة العلاقات العامة" },
+    { name: "لجنة الموارد البشرية" },
   ],
   people: [
     {
@@ -209,16 +209,6 @@ export function featuredPeriod(month: FeaturedMonth | null) {
   return month?.monthName.trim()
     ? [month.monthName.trim(), month.year.trim()].filter(Boolean).join(" ")
     : "";
-}
-
-// Outstanding committees get their own certificate, keyed by the department id.
-export function committeeCertificates(month: FeaturedMonth | null): FeaturedPerson[] {
-  return (month?.departments ?? []).map((d) => ({
-    id: d.id,
-    name: d.name,
-    title: "لجنة متميزة",
-    group: "committee",
-  }));
 }
 
 export function groupMembers(people: FeaturedPerson[]) {
