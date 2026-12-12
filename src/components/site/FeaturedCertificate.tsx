@@ -80,10 +80,10 @@ async function paint(canvas: HTMLCanvasElement, person: FeaturedPerson, month: F
   const [ethmar, ksu] = await Promise.all([loadImage(logo), loadImage(ksuLogo)]);
   // A font that fails to load falls back to sans-serif instead of blocking the certificate.
   await Promise.allSettled([
-    document.fonts.load("800 64px Cairo"),
-    document.fonts.load("700 56px Cairo"),
-    document.fonts.load("400 32px Tajawal"),
-    document.fonts.load("700 30px Tajawal"),
+    document.fonts.load("900 64px \"Thmanyah Sans\""),
+    document.fonts.load("700 56px \"Thmanyah Sans\""),
+    document.fonts.load("400 32px \"Thmanyah Sans\""),
+    document.fonts.load("500 21px \"Thmanyah Sans\""),
   ]);
   await document.fonts.ready.catch(() => undefined);
   canvas.width = W * 2;
@@ -122,7 +122,7 @@ async function paint(canvas: HTMLCanvasElement, person: FeaturedPerson, month: F
   ctx.direction = "rtl";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  function text(value: string, y: number, size: number, color: string, weight = 400, family = "Tajawal", max = 1300) {
+  function text(value: string, y: number, size: number, color: string, weight = 400, family = "\"Thmanyah Sans\"", max = 1300) {
     ctx!.fillStyle = color;
     ctx!.font = `${weight} ${size}px ${family}, sans-serif`;
     ctx!.fillText(value, W / 2, y, max);
@@ -137,11 +137,11 @@ async function paint(canvas: HTMLCanvasElement, person: FeaturedPerson, month: F
   }
   const period = featuredPeriod(month);
   text("شهادة تكريم", 220, 27, "#83682F", 700);
-  text("متميزين إثمار", 289, 72, green, 800, "Cairo");
+  text("متميزين إثمار", 289, 72, green, 900);
   rule(350, 280);
   if (period) text(`شهر ${period}`, 386, 29, green, 700);
   text("تُمنح هذه الشهادة إلى", 437, 32, "#83682F");
-  text(person.name, 527, 62, green, 700, "Cairo", 1200);
+  text(person.name, 527, 62, green, 700, undefined, 1200);
   rule(585, 650);
   text(person.title, 625, 29, green, 700);
   text("تقديرًا للتميّز والجهود المبذولة في مبادرة إثمار،", 700, 32, green);
@@ -161,7 +161,7 @@ async function paint(canvas: HTMLCanvasElement, person: FeaturedPerson, month: F
   ctx.direction = "ltr";
   ctx.textAlign = "left";
   ctx.fillStyle = green;
-  ctx.font = "500 21px Tajawal, sans-serif";
+  ctx.font = '500 21px "Thmanyah Sans", sans-serif';
   ctx.fillText("@ETHMAR_SPP", 92, 824);
 }
 
