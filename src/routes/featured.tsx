@@ -4,7 +4,7 @@ import { FeaturedMembers } from "@/components/site/FeaturedMembers";
 import { featuredMonth, featuredPeriod } from "@/data/featured";
 
 const title = "متميزين إثمار | مبادرة إثمار";
-const description = "تعرّف على الإدارات والقادة والأعضاء المتميزين في مبادرة إثمار.";
+const description = "تعرّف على اللجان والقادة والأعضاء المتميزين في مبادرة إثمار.";
 
 export const Route = createFileRoute("/featured")({
   head: () => ({

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, Download, Link2, Linkedin, X } from "lucide-react";
+import { Check, Download, FileText, Link2, Share2, X } from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";
 import logo from "@/assets/ethmar-logo.png";
 import ksuLogo from "@/assets/ksu-spp-lockup.png";
@@ -7,6 +7,64 @@ import { featuredPeriod, type FeaturedMonth, type FeaturedPerson } from "@/data/
 
 const W = 1600;
 const H = 900;
+
+// Brand icon drawn inline: lucide-react removed its Linkedin icon in v1.0.1.
+function LinkedinIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden className={className}>
+      <path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z" />
+    </svg>
+  );
+}
+
+function toBlob(canvas: HTMLCanvasElement, type: string, quality?: number) {
+  return new Promise<Blob>((resolve, reject) =>
+    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error(`${type} unavailable`))), type, quality),
+  );
+}
+
+// Single-page PDF wrapping the certificate as a JPEG, written without a PDF library.
+async function canvasToPdf(canvas: HTMLCanvasElement) {
+  const jpeg = new Uint8Array(await (await toBlob(canvas, "image/jpeg", 0.95)).arrayBuffer());
+  const pw = 960;
+  const ph = 540;
+  const enc = new TextEncoder();
+  const parts: Uint8Array[] = [];
+  const offsets: number[] = [];
+  let length = 0;
+  const push = (d: Uint8Array | string) => {
+    const bytes = typeof d === "string" ? enc.encode(d) : d;
+    parts.push(bytes);
+    length += bytes.length;
+  };
+  const obj = (n: number, ...body: (Uint8Array | string)[]) => {
+    offsets[n] = length;
+    push(`${n} 0 obj\n`);
+    body.forEach(push);
+    push("\nendobj\n");
+  };
+  const content = `q ${pw} 0 0 ${ph} 0 0 cm /Im0 Do Q`;
+  push("%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n");
+  obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
+  obj(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+  obj(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`);
+  obj(4, `<< /Type /XObject /Subtype /Image /Width ${canvas.width} /Height ${canvas.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n`, jpeg, "\nendstream");
+  obj(5, `<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
+  const xref = length;
+  push(`xref\n0 6\n0000000000 65535 f \n${offsets.slice(1).map((o) => `${String(o).padStart(10, "0")} 00000 n \n`).join("")}trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  return new Blob(parts as BlobPart[], { type: "application/pdf" });
+}
+
+function saveBlob(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
 
 async function loadImage(src: string) {
   const image = new Image();
@@ -20,13 +78,14 @@ async function paint(canvas: HTMLCanvasElement, person: FeaturedPerson, month: F
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas unavailable");
   const [ethmar, ksu] = await Promise.all([loadImage(logo), loadImage(ksuLogo)]);
-  await Promise.all([
+  // A font that fails to load falls back to sans-serif instead of blocking the certificate.
+  await Promise.allSettled([
     document.fonts.load("800 64px Cairo"),
     document.fonts.load("700 56px Cairo"),
     document.fonts.load("400 32px Tajawal"),
     document.fonts.load("700 30px Tajawal"),
   ]);
-  await document.fonts.ready;
+  await document.fonts.ready.catch(() => undefined);
   canvas.width = W * 2;
   canvas.height = H * 2;
   ctx.scale(2, 2);
@@ -115,67 +174,86 @@ export function CertificateModal({
   month: FeaturedMonth;
   onClose: () => void;
 }) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  // Radix mounts dialog content after the first commit, so a plain ref is still
+  // null when an effect first runs. A callback ref re-runs painting once the canvas exists.
+  const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
+  const png = useRef<Blob | null>(null);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<"" | "png" | "pdf">("");
   const [copied, setCopied] = useState(false);
+  const [canShareFiles, setCanShareFiles] = useState(false);
   useEffect(() => {
+    if (!canvas) return;
     let active = true;
-    const canvas = canvasRef.current;
-    if (canvas)
-      void paint(canvas, person, month)
-        .then(() => {
-          if (active) setReady(true);
-        })
-        .catch(() => {
-          if (active) setError("تعذّر عرض الشهادة. حاول إعادة فتحها.");
-        });
+    setReady(false);
+    png.current = null;
+    void paint(canvas, person, month)
+      .then(() => toBlob(canvas, "image/png"))
+      .then((blob) => {
+        if (!active) return;
+        png.current = blob;
+        setReady(true);
+      })
+      .catch(() => {
+        if (active) setError("تعذّر عرض الشهادة. حاول إعادة فتحها.");
+      });
     return () => {
       active = false;
     };
-  }, [person, month]);
+  }, [canvas, person, month]);
+  useEffect(() => {
+    try {
+      const probe = new File([""], "c.png", { type: "image/png" });
+      setCanShareFiles("share" in navigator && Boolean(navigator.canShare?.({ files: [probe] })));
+    } catch {
+      setCanShareFiles(false);
+    }
+  }, []);
+  useEffect(() => {
+    if (!copied) return;
+    const t = window.setTimeout(() => setCopied(false), 2000);
+    return () => window.clearTimeout(t);
+  }, [copied]);
+  const baseName = `شهادة-إثمار-${person.name}`;
   const shareUrl = () => {
     const url = new URL(window.location.href);
     url.searchParams.set("c", person.id);
     return url.toString();
   };
-  async function download() {
-    const canvas = canvasRef.current;
+  async function downloadPng() {
+    if (!ready || !png.current) return;
+    setError("");
+    saveBlob(png.current, `${baseName}.png`);
+  }
+  async function downloadPdf() {
     if (!ready || !canvas) return;
-    setBusy(true);
+    setBusy("pdf");
     setError("");
     try {
-      const blob = await new Promise<Blob>((resolve, reject) =>
-        canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("PNG unavailable"))), "image/png"),
-      );
-      const filename = `شهادة-إثمار-${person.name}.png`;
-      const file = new File([blob], filename, { type: "image/png" });
-      if (navigator.share && navigator.canShare?.({ files: [file] })) {
-        try {
-          await navigator.share({ files: [file], title: "شهادة إثمار" });
-          return;
-        } catch (e) {
-          if (e instanceof Error && e.name === "AbortError") return;
-        }
-      }
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+      saveBlob(await canvasToPdf(canvas), `${baseName}.pdf`);
     } catch {
-      setError("تعذّر تحميل الشهادة. حاول مرة أخرى.");
+      setError("تعذّر إنشاء ملف PDF. حاول مرة أخرى.");
     } finally {
-      setBusy(false);
+      setBusy("");
+    }
+  }
+  async function shareImage() {
+    if (!ready || !png.current) return;
+    setError("");
+    const file = new File([png.current], `${baseName}.png`, { type: "image/png" });
+    try {
+      await navigator.share({ files: [file], title: "شهادة إثمار" });
+    } catch (e) {
+      if (e instanceof Error && e.name === "AbortError") return;
+      // Share sheet refused: fall back to saving the image.
+      saveBlob(png.current, `${baseName}.png`);
     }
   }
   async function copy() {
     try {
       await navigator.clipboard.writeText(shareUrl());
+      setError("");
       setCopied(true);
     } catch {
       setError("تعذّر نسخ الرابط. يمكنك نسخه من شريط العنوان.");
@@ -210,7 +288,8 @@ export function CertificateModal({
           </Dialog.Close>
           <div className="relative aspect-video overflow-hidden rounded-xl border border-[#C6A45C]/40 bg-[#E8EBE4]">
             <canvas
-              ref={canvasRef}
+              ref={setCanvas}
+              role="img"
               className={`h-full w-full ${ready ? "" : "invisible"}`}
               aria-label={`شهادة تكريم ${person.name}`}
             />
@@ -228,13 +307,28 @@ export function CertificateModal({
           <div className="mt-4 flex flex-wrap justify-center gap-2">
             <button
               type="button"
-              onClick={download}
-              disabled={!ready || busy}
+              onClick={downloadPng}
+              disabled={!ready}
               className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#063B2D] px-5 py-2 text-sm font-bold text-[#F6F5EF] disabled:opacity-50"
             >
               <Download className="size-4" />
-              {busy ? "جاري التحضير..." : "تحميل الشهادة"}
+              تحميل صورة
             </button>
+            <button
+              type="button"
+              onClick={downloadPdf}
+              disabled={!ready || busy === "pdf"}
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#063B2D] px-5 py-2 text-sm font-bold text-[#F6F5EF] disabled:opacity-50"
+            >
+              <FileText className="size-4" />
+              {busy === "pdf" ? "جاري التحضير..." : "تحميل PDF"}
+            </button>
+            {canShareFiles && (
+              <button type="button" className={action} onClick={shareImage} disabled={!ready}>
+                <Share2 className="size-4" />
+                مشاركة الصورة
+              </button>
+            )}
             <button
               type="button"
               className={action}
@@ -261,7 +355,7 @@ export function CertificateModal({
                 )
               }
             >
-              <Linkedin className="size-4" />
+              <LinkedinIcon className="size-4" />
             </button>
             <button type="button" className={action} onClick={copy}>
               {copied ? <Check className="size-4" /> : <Link2 className="size-4" />}
