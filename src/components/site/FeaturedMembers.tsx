@@ -148,7 +148,6 @@ export function FeaturedMembers() {
               >
                 <Trophy className="size-8 text-gold" aria-hidden />
                 <h3 className="font-bold text-ivory">{d.name}</h3>
-                <span className="text-xs text-gold">فريق مميز</span>
               </article>
             ))}
           </div>
