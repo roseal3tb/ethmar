@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { FeaturedSpotlight } from "@/components/site/FeaturedSpotlight";
 import { PublicLayout } from "@/components/site/PublicLayout";
 import { About, Hero, Impact, Objectives, Partners, Projects } from "@/components/site/Sections";
 
@@ -30,6 +31,7 @@ function Index() {
       <About />
       <Objectives />
       <Projects />
+      <FeaturedSpotlight />
       <Partners />
     </PublicLayout>
   );
