@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Award, Sparkles, Star, Trophy, User } from "lucide-react";
-import { featuredMonth, groupMembers, type FeaturedPerson } from "@/data/featured";
+import { committeeCertificates, featuredMonth, groupMembers, type FeaturedPerson } from "@/data/featured";
 import { Reveal } from "./Reveal";
 import { CertificateModal } from "./FeaturedCertificate";
 
@@ -129,9 +129,9 @@ export function FeaturedMembers() {
       </section>
     );
   const leaders = month.people.filter((p) => p.group === "leader" || p.group === "deputy");
-  const committees = month.people.filter((p) => p.group === "committee");
+  const committees = committeeCertificates(month);
   const members = groupMembers(month.people);
-  const person = month.people.find((p) => p.id === openId);
+  const person = [...month.people, ...committees].find((p) => p.id === openId);
   return (
     <section className="mx-auto max-w-7xl space-y-16 px-5 pb-24 pt-4 sm:space-y-20">
       {month.departments.length > 0 && (
@@ -142,20 +142,26 @@ export function FeaturedMembers() {
             description="فرق تميّزت بأدائها وجهودها خلال الشهر."
           />
           <div className="mx-auto mt-8 flex max-w-3xl flex-wrap justify-center gap-4">
-            {month.departments.map((d) => (
-              <article
-                key={d.name}
-                className="flex min-w-36 flex-col items-center gap-3 rounded-2xl border border-gold/30 bg-ivory/[0.04] p-6 text-center"
+            {committees.map((c) => (
+              <button
+                type="button"
+                key={c.id}
+                onClick={() => change(c.id)}
+                className="flex min-w-36 flex-col items-center gap-3 rounded-2xl border border-gold/30 bg-ivory/[0.04] p-6 text-center transition hover:-translate-y-1 hover:border-gold/60 hover:bg-ivory/[0.07] focus-visible:outline-2 focus-visible:outline-gold"
               >
                 <Trophy className="size-8 text-gold" aria-hidden />
-                <h3 className="font-bold text-ivory">{d.name}</h3>
+                <h3 className="font-bold text-ivory">{c.name}</h3>
                 <span className="text-xs text-gold">فريق مميز</span>
-              </article>
+                <span className="flex items-center gap-1 text-xs font-bold text-gold">
+                  <Award className="size-4" />
+                  الشهادة
+                </span>
+              </button>
             ))}
           </div>
         </div>
       )}
-      {(leaders.length > 0 || committees.length > 0) && (
+      {leaders.length > 0 && (
         <div>
           <SectionHead
             icon={Sparkles}
@@ -165,12 +171,6 @@ export function FeaturedMembers() {
           <Group
             title="قادة اللجان والفرق ونوابهم"
             people={leaders}
-            showTitle
-            onOpen={(p) => change(p.id)}
-          />
-          <Group
-            title="قادة اللجان ونوابهم"
-            people={committees}
             showTitle
             onOpen={(p) => change(p.id)}
           />
