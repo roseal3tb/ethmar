@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpLeft, Star } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { featuredMonth, featuredPeriod, type FeaturedPerson } from "@/data/featured";
 import { Reveal } from "./Reveal";
@@ -15,7 +15,10 @@ const ease = [0.22, 1, 0.36, 1] as const;
  */
 export function FeaturedSpotlight() {
   const month = featuredMonth;
+  // a mouse fans the cards on hover; touch and keyboard toggle them with a press
   const [open, setOpen] = useState(false);
+  const [hover, setHover] = useState(false);
+  const pressedBy = useRef("");
   const [shown, setShown] = useState(false);
   const [narrow, setNarrow] = useState(false);
   const reduce = useReducedMotion();
@@ -30,6 +33,7 @@ export function FeaturedSpotlight() {
 
   const period = featuredPeriod(month);
   const leaders = month.people.filter((p) => p.group === "leader" || p.group === "deputy");
+  const spread = open || hover;
   const hand = (leaders.length ? leaders : month.people).slice(0, 5);
   const mid = (hand.length - 1) / 2;
 
@@ -66,9 +70,17 @@ export function FeaturedSpotlight() {
           {/* the hand of medal cards — one click fans them all out */}
           <motion.button
             type="button"
-            onClick={() => setOpen((o) => !o)}
-            aria-pressed={open}
-            aria-label={open ? "ضمّ البطاقات" : "افرد البطاقات"}
+            onPointerEnter={(e) => e.pointerType === "mouse" && setHover(true)}
+            onPointerLeave={(e) => e.pointerType === "mouse" && setHover(false)}
+            onPointerDown={(e) => {
+              pressedBy.current = e.pointerType;
+            }}
+            onClick={() => {
+              if (pressedBy.current !== "mouse") setOpen((o) => !o);
+              pressedBy.current = "";
+            }}
+            aria-pressed={spread}
+            aria-label={spread ? "ضمّ البطاقات" : "افرد البطاقات"}
             onViewportEnter={() => setShown(true)}
             viewport={{ once: true, margin: "-80px" }}
             className="relative mx-auto block h-56 w-full max-w-[20rem] cursor-pointer rounded-3xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold md:w-[26rem] md:max-w-none"
@@ -79,7 +91,7 @@ export function FeaturedSpotlight() {
             />
             {hand.map((p, i) => {
               const k = i - mid;
-              const fan = open
+              const fan = spread
                 ? { x: k * (narrow ? 36 : 54), y: Math.abs(k) * 7, rotate: k * (narrow ? 11 : 13) }
                 : { x: k * 18, y: Math.abs(k) * 3, rotate: k * 6 };
               return (
@@ -93,7 +105,7 @@ export function FeaturedSpotlight() {
                       ? { opacity: 1, ...fan }
                       : { opacity: 0, y: 80, x: 0, rotate: 0 }
                   }
-                  transition={{ duration: 0.7, ease, delay: shown && !open ? 0.04 * i : 0 }}
+                  transition={{ duration: 0.7, ease, delay: shown && !spread ? 0.04 * i : 0 }}
                   aria-hidden
                 >
                   <MedalCard person={p} />
