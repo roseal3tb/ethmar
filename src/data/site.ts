@@ -1,9 +1,4 @@
 // Official public content for Ethmar. Edit here to update the public website.
-import ambassadors from "@/assets/proj-ambassadors.jpg";
-import fintech from "@/assets/proj-fintech.jpg";
-import impact from "@/assets/proj-impact.jpg";
-import sessions from "@/assets/proj-sessions.jpg";
-import visits from "@/assets/proj-visits.jpg";
 
 // The structure itself (committees, teams, people) lives in src/data/structure.ts.
 export const structureTerm = "الفصل الدراسي الأول 1448 — 2026";
@@ -70,7 +65,6 @@ export type Project = {
   latin?: string;
   short: string;
   long: string;
-  image: string;
   /** Outputs and location as listed in Ethmar's profile (optional). */
   outcomes?: string;
   location?: string;
@@ -83,7 +77,6 @@ export const projects: Project[] = [
     title: "سفراء إثمار",
     short: "البرنامج التوعوي الرئيسي للمبادرة",
     long: "البرنامج التوعوي الرئيسي للمبادرة، يربط المعرفة المالية بتخصصات الطلاب واهتماماتهم عبر أنشطة توعوية في كليات الجامعة ومواقع أخرى",
-    image: ambassadors,
     outcomes:
       "مستفيدون واعون بالمجال، إضافة إلى كسب الخبرات والوصول لأفضل الطرق لفهم المجال المالي ودخوله",
     location:
@@ -95,7 +88,6 @@ export const projects: Project[] = [
     title: "Road to FinTech",
     short: "رحلة إلى منظومة التقنية المالية",
     long: "مشروع متخصص يعرّف بمنظومة التقنية المالية، وابتكاراتها، والتحولات في القطاع، والفرص المستقبلية",
-    image: fintech,
     outcomes:
       "مستفيدون واعون بالمجال ومتدربون على التقنية المالية، إضافة إلى كسب الخبرات من أصحاب المهنة",
     location: "R House",
@@ -106,7 +98,6 @@ export const projects: Project[] = [
     title: "Impact by Ethmar",
     short: "المعرض الرئيسي للمبادرة",
     long: "المعرض الرئيسي للمبادرة، يجمع الطلاب بالتخصصات المالية والجهات المهنية والشركات المشاركة، مع فرص وظيفية وتدريبية وورش عمل وتجارب مهنية",
-    image: impact,
     outcomes: "ربط الشركات بالمتخصصين، وفتح مجالات الاستقطاب والتوظيف، والوصول لفهم الواقع العملي",
     location: "كافد المالية أو الكراج",
   },
@@ -116,7 +107,6 @@ export const projects: Project[] = [
     title: "الجلسات الحوارية",
     short: "لقاءات مع خبراء وقادة القطاع",
     long: "جلسات تفاعلية تجمع الطلاب بخبراء القطاع والقيادات المالية وصناع القرار",
-    image: sessions,
     outcomes: "مستفيدون واعون بالمجال، يكسبون الخبرات من أصحاب المهنة عبر لقاءات مباشرة",
     location: "R House",
   },
@@ -126,7 +116,6 @@ export const projects: Project[] = [
     title: "الزيارات الإثرائية",
     short: "زيارات ميدانية لبيئات العمل الحقيقية",
     long: "زيارات ميدانية للمؤسسات المالية والجهات التنظيمية والاستشارية، لتعريف الطلاب ببيئات العمل المهنية الحقيقية",
-    image: visits,
     outcomes:
       "مستفيدون متدربون على القطاع المالي، يكسبون الخبرات من أصحاب المهنة والشركات من خلال الزيارات",
     location: "عدة جهات مالية وتنظيمية واستشارية",

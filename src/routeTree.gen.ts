@@ -18,15 +18,12 @@ import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as StructureRouteImport } from './routes/structure'
 import { Route as PortalIndexRouteImport } from './routes/portal/index'
 import { Route as PortalAccountsRouteImport } from './routes/portal/accounts'
-import { Route as PortalAccounts2RouteImport } from './routes/portal/accounts 2'
 import { Route as PortalCommunityRouteImport } from './routes/portal/community'
 import { Route as PortalHoursRouteImport } from './routes/portal/hours'
-import { Route as PortalHours2RouteImport } from './routes/portal/hours 2'
 import { Route as PortalLeaderboardRouteImport } from './routes/portal/leaderboard'
 import { Route as PortalProfileRouteImport } from './routes/portal/profile'
 import { Route as PortalReportsRouteImport } from './routes/portal/reports'
 import { Route as PortalStatsRouteImport } from './routes/portal/stats'
-import { Route as PortalStats2RouteImport } from './routes/portal/stats 2'
 import { Route as PortalTasksRouteImport } from './routes/portal/tasks'
 import { Route as VerifyIndexRouteImport } from './routes/verify.index'
 import { Route as VerifyCodeRouteImport } from './routes/verify.$code'
@@ -80,11 +77,6 @@ const PortalAccountsRoute = PortalAccountsRouteImport.update({
   path: '/accounts',
   getParentRoute: () => PortalRoute,
 } as any)
-const PortalAccounts2Route = PortalAccounts2RouteImport.update({
-  id: '/accounts 2',
-  path: '/accounts 2',
-  getParentRoute: () => PortalRoute,
-} as any)
 const PortalCommunityRoute = PortalCommunityRouteImport.update({
   id: '/community',
   path: '/community',
@@ -93,11 +85,6 @@ const PortalCommunityRoute = PortalCommunityRouteImport.update({
 const PortalHoursRoute = PortalHoursRouteImport.update({
   id: '/hours',
   path: '/hours',
-  getParentRoute: () => PortalRoute,
-} as any)
-const PortalHours2Route = PortalHours2RouteImport.update({
-  id: '/hours 2',
-  path: '/hours 2',
   getParentRoute: () => PortalRoute,
 } as any)
 const PortalLeaderboardRoute = PortalLeaderboardRouteImport.update({
@@ -118,11 +105,6 @@ const PortalReportsRoute = PortalReportsRouteImport.update({
 const PortalStatsRoute = PortalStatsRouteImport.update({
   id: '/stats',
   path: '/stats',
-  getParentRoute: () => PortalRoute,
-} as any)
-const PortalStats2Route = PortalStats2RouteImport.update({
-  id: '/stats 2',
-  path: '/stats 2',
   getParentRoute: () => PortalRoute,
 } as any)
 const PortalTasksRoute = PortalTasksRouteImport.update({
@@ -170,15 +152,12 @@ export interface FileRoutesByFullPath {
   '/projects': typeof ProjectsRoute
   '/structure': typeof StructureRoute
   '/portal/accounts': typeof PortalAccountsRoute
-  '/portal/accounts 2': typeof PortalAccounts2Route
   '/portal/community': typeof PortalCommunityRoute
   '/portal/hours': typeof PortalHoursRoute
-  '/portal/hours 2': typeof PortalHours2Route
   '/portal/leaderboard': typeof PortalLeaderboardRoute
   '/portal/profile': typeof PortalProfileRoute
   '/portal/reports': typeof PortalReportsRoute
   '/portal/stats': typeof PortalStatsRoute
-  '/portal/stats 2': typeof PortalStats2Route
   '/portal/tasks': typeof PortalTasksRoute
   '/verify/$code': typeof VerifyCodeRoute
   '/portal/': typeof PortalIndexRoute
@@ -196,15 +175,12 @@ export interface FileRoutesByTo {
   '/projects': typeof ProjectsRoute
   '/structure': typeof StructureRoute
   '/portal/accounts': typeof PortalAccountsRoute
-  '/portal/accounts 2': typeof PortalAccounts2Route
   '/portal/community': typeof PortalCommunityRoute
   '/portal/hours': typeof PortalHoursRoute
-  '/portal/hours 2': typeof PortalHours2Route
   '/portal/leaderboard': typeof PortalLeaderboardRoute
   '/portal/profile': typeof PortalProfileRoute
   '/portal/reports': typeof PortalReportsRoute
   '/portal/stats': typeof PortalStatsRoute
-  '/portal/stats 2': typeof PortalStats2Route
   '/portal/tasks': typeof PortalTasksRoute
   '/verify/$code': typeof VerifyCodeRoute
   '/portal': typeof PortalIndexRoute
@@ -224,15 +200,12 @@ export interface FileRoutesById {
   '/projects': typeof ProjectsRoute
   '/structure': typeof StructureRoute
   '/portal/accounts': typeof PortalAccountsRoute
-  '/portal/accounts 2': typeof PortalAccounts2Route
   '/portal/community': typeof PortalCommunityRoute
   '/portal/hours': typeof PortalHoursRoute
-  '/portal/hours 2': typeof PortalHours2Route
   '/portal/leaderboard': typeof PortalLeaderboardRoute
   '/portal/profile': typeof PortalProfileRoute
   '/portal/reports': typeof PortalReportsRoute
   '/portal/stats': typeof PortalStatsRoute
-  '/portal/stats 2': typeof PortalStats2Route
   '/portal/tasks': typeof PortalTasksRoute
   '/verify/$code': typeof VerifyCodeRoute
   '/portal/': typeof PortalIndexRoute
@@ -253,15 +226,12 @@ export interface FileRouteTypes {
     | '/projects'
     | '/structure'
     | '/portal/accounts'
-    | '/portal/accounts 2'
     | '/portal/community'
     | '/portal/hours'
-    | '/portal/hours 2'
     | '/portal/leaderboard'
     | '/portal/profile'
     | '/portal/reports'
     | '/portal/stats'
-    | '/portal/stats 2'
     | '/portal/tasks'
     | '/verify/$code'
     | '/portal/'
@@ -279,15 +249,12 @@ export interface FileRouteTypes {
     | '/projects'
     | '/structure'
     | '/portal/accounts'
-    | '/portal/accounts 2'
     | '/portal/community'
     | '/portal/hours'
-    | '/portal/hours 2'
     | '/portal/leaderboard'
     | '/portal/profile'
     | '/portal/reports'
     | '/portal/stats'
-    | '/portal/stats 2'
     | '/portal/tasks'
     | '/verify/$code'
     | '/portal'
@@ -306,15 +273,12 @@ export interface FileRouteTypes {
     | '/projects'
     | '/structure'
     | '/portal/accounts'
-    | '/portal/accounts 2'
     | '/portal/community'
     | '/portal/hours'
-    | '/portal/hours 2'
     | '/portal/leaderboard'
     | '/portal/profile'
     | '/portal/reports'
     | '/portal/stats'
-    | '/portal/stats 2'
     | '/portal/tasks'
     | '/verify/$code'
     | '/portal/'
@@ -402,13 +366,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PortalAccountsRouteImport
       parentRoute: typeof PortalRoute
     }
-    '/portal/accounts 2': {
-      id: '/portal/accounts 2'
-      path: '/accounts 2'
-      fullPath: '/portal/accounts 2'
-      preLoaderRoute: typeof PortalAccounts2RouteImport
-      parentRoute: typeof PortalRoute
-    }
     '/portal/community': {
       id: '/portal/community'
       path: '/community'
@@ -421,13 +378,6 @@ declare module '@tanstack/react-router' {
       path: '/hours'
       fullPath: '/portal/hours'
       preLoaderRoute: typeof PortalHoursRouteImport
-      parentRoute: typeof PortalRoute
-    }
-    '/portal/hours 2': {
-      id: '/portal/hours 2'
-      path: '/hours 2'
-      fullPath: '/portal/hours 2'
-      preLoaderRoute: typeof PortalHours2RouteImport
       parentRoute: typeof PortalRoute
     }
     '/portal/leaderboard': {
@@ -456,13 +406,6 @@ declare module '@tanstack/react-router' {
       path: '/stats'
       fullPath: '/portal/stats'
       preLoaderRoute: typeof PortalStatsRouteImport
-      parentRoute: typeof PortalRoute
-    }
-    '/portal/stats 2': {
-      id: '/portal/stats 2'
-      path: '/stats 2'
-      fullPath: '/portal/stats 2'
-      preLoaderRoute: typeof PortalStats2RouteImport
       parentRoute: typeof PortalRoute
     }
     '/portal/tasks': {
@@ -519,15 +462,12 @@ declare module '@tanstack/react-router' {
 
 interface PortalRouteChildren {
   PortalAccountsRoute: typeof PortalAccountsRoute
-  PortalAccounts2Route: typeof PortalAccounts2Route
   PortalCommunityRoute: typeof PortalCommunityRoute
   PortalHoursRoute: typeof PortalHoursRoute
-  PortalHours2Route: typeof PortalHours2Route
   PortalLeaderboardRoute: typeof PortalLeaderboardRoute
   PortalProfileRoute: typeof PortalProfileRoute
   PortalReportsRoute: typeof PortalReportsRoute
   PortalStatsRoute: typeof PortalStatsRoute
-  PortalStats2Route: typeof PortalStats2Route
   PortalTasksRoute: typeof PortalTasksRoute
   PortalIndexRoute: typeof PortalIndexRoute
   PortalProjectsIdRoute: typeof PortalProjectsIdRoute
@@ -538,15 +478,12 @@ interface PortalRouteChildren {
 
 const PortalRouteChildren: PortalRouteChildren = {
   PortalAccountsRoute: PortalAccountsRoute,
-  PortalAccounts2Route: PortalAccounts2Route,
   PortalCommunityRoute: PortalCommunityRoute,
   PortalHoursRoute: PortalHoursRoute,
-  PortalHours2Route: PortalHours2Route,
   PortalLeaderboardRoute: PortalLeaderboardRoute,
   PortalProfileRoute: PortalProfileRoute,
   PortalReportsRoute: PortalReportsRoute,
   PortalStatsRoute: PortalStatsRoute,
-  PortalStats2Route: PortalStats2Route,
   PortalTasksRoute: PortalTasksRoute,
   PortalIndexRoute: PortalIndexRoute,
   PortalProjectsIdRoute: PortalProjectsIdRoute,

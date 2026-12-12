@@ -18,11 +18,8 @@ import {
 } from "lucide-react";
 import { useMemo, useState, type FormEvent } from "react";
 import { toast } from "sonner";
-import ambassadors from "@/assets/proj-ambassadors.jpg";
-import fintech from "@/assets/proj-fintech.jpg";
-import impact from "@/assets/proj-impact.jpg";
-import sessions from "@/assets/proj-sessions.jpg";
-import visits from "@/assets/proj-visits.jpg";
+import { ProjectArt } from "@/components/site/ProjectArt";
+import { projects as siteProjects } from "@/data/site";
 import {
   Dialog,
   DialogContent,
@@ -60,7 +57,11 @@ import {
   listVariants,
 } from "./ui";
 
-const COVERS: Record<string, string> = { ambassadors, fintech, impact, sessions, visits };
+/** The public site's 3D project art doubles as the portal cover. */
+function coverNum(slug: string) {
+  const i = siteProjects.findIndex((x) => x.id === slug);
+  return i < 0 ? null : siteProjects[i]!.num;
+}
 
 export const STAGES: { id: ProjectStage; label: string; hint: string }[] = [
   { id: "planning", label: "تخطيط", hint: "نحدد الفكرة والهدف والفريق" },
@@ -129,7 +130,7 @@ export function ProjectsPage() {
 
 function ProjectCard({ p, mine }: { p: Project; mine: boolean }) {
   const { dir } = useDirectory();
-  const cover = COVERS[p.slug];
+  const cover = coverNum(p.slug);
   const idx = stageIndex(p.stage);
   return (
     <Link
@@ -139,10 +140,12 @@ function ProjectCard({ p, mine }: { p: Project; mine: boolean }) {
     >
       <div className="relative h-36 overflow-hidden">
         {cover ? (
-          <img
-            src={cover}
-            alt=""
-            className="size-full object-cover transition-transform duration-700 group-hover:scale-105"
+          <ProjectArt
+            id={p.slug}
+            num={cover}
+            compact
+            interactive={false}
+            className="size-full transition-transform duration-700 group-hover:scale-105"
           />
         ) : (
           <div className="size-full bg-[radial-gradient(circle_at_30%_20%,#1c5a43,#08291f)]" />
@@ -326,7 +329,7 @@ export function ProjectDetailPage({ id }: { id: string }) {
   const idx = stageIndex(p.stage);
   const leads = p.members.filter((x) => x.is_lead);
   const crew = p.members.filter((x) => !x.is_lead);
-  const cover = COVERS[p.slug];
+  const cover = coverNum(p.slug);
   const psurveys = (surveys.data ?? []).filter((s) => s.project_id === p.id);
 
   return (
@@ -341,7 +344,14 @@ export function ProjectDetailPage({ id }: { id: string }) {
       <Rise>
         <section className="p-card relative overflow-hidden">
           <div className="absolute inset-0">
-            {cover && <img src={cover} alt="" className="size-full object-cover opacity-30" />}
+            {cover && (
+              <ProjectArt
+                id={p.slug}
+                num={cover}
+                interactive={false}
+                className="absolute inset-y-0 end-0 w-[26rem] max-w-full opacity-40"
+              />
+            )}
             <div className="absolute inset-0 bg-gradient-to-l from-[#08291f] via-[#08291f]/85 to-[#08291f]/60" />
           </div>
           <div className="relative space-y-5 p-6 sm:p-8">

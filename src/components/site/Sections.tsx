@@ -1,10 +1,8 @@
 import { Link } from "@tanstack/react-router";
-import { AnimatePresence, motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
+import { motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
 import {
   ArrowUpLeft,
   Award,
-  ChevronLeft,
-  ChevronRight,
   Compass,
   Eye,
   LineChart,
@@ -17,9 +15,8 @@ import {
 } from "lucide-react";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Counter, Reveal } from "./Reveal";
-import { FeaturedBanner } from "./FeaturedBanner";
+import { ProjectArt } from "./ProjectArt";
 import { Wave } from "./PublicLayout";
 import logoOnDark from "@/assets/ethmar-logo-light.png";
 import {
@@ -118,9 +115,6 @@ export function Hero() {
                 <Link to="/portal">بوابة الأعضاء</Link>
               </Button>
             </div>
-          </Reveal>
-          <Reveal delay={0.6}>
-            <FeaturedBanner />
           </Reveal>
           <Reveal delay={0.65}>
             <ul className="mt-12 flex flex-wrap gap-x-8 gap-y-3 border-t border-ivory/10 pt-6 text-sm text-ivory/60">
@@ -467,11 +461,33 @@ export function Objectives() {
 
 /* -------------------------------------------------------------- Projects */
 
+/**
+ * Projects as a scroll story: on large screens a sticky 3D "stage" holds a deck
+ * of hand-built project objects, and the deck turns as each project scrolls into
+ * focus. On small screens every project carries its own object.
+ */
 export function Projects({ withHead = true }: { withHead?: boolean }) {
-  const [selIdx, setSelIdx] = useState<number | null>(null);
+  const [active, setActive] = useState(0);
+  const rows = useRef<(HTMLElement | null)[]>([]);
+
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) setActive(Number((e.target as HTMLElement).dataset["index"]));
+        }
+      },
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+    rows.current.forEach((el) => el && io.observe(el));
+    return () => io.disconnect();
+  }, []);
+
+  const jump = (i: number) =>
+    rows.current[i]?.scrollIntoView({ behavior: "smooth", block: "center" });
 
   return (
-    <section className="mx-auto max-w-7xl px-5 py-24 md:py-28">
+    <section id="projects" className="relative mx-auto max-w-7xl px-5 py-24 md:py-28">
       {withHead && (
         <div className="grid items-end gap-6 md:grid-cols-2">
           <Reveal>
@@ -491,218 +507,167 @@ export function Projects({ withHead = true }: { withHead?: boolean }) {
           </Reveal>
         </div>
       )}
-      <div className={cn("grid gap-5 md:grid-cols-6", withHead && "mt-12")}>
-        {projects.map((p, i) => (
-          <Reveal key={p.id} delay={i * 0.06} className={i < 2 ? "md:col-span-3" : "md:col-span-2"}>
-            <ProjectCard project={p} large={i < 2} onOpen={() => setSelIdx(i)} />
-          </Reveal>
-        ))}
-      </div>
 
-      <Dialog open={selIdx !== null} onOpenChange={(o) => !o && setSelIdx(null)}>
-        <DialogContent
-          dir="rtl"
-          className="max-h-[92vh] max-w-2xl gap-0 overflow-y-auto overflow-x-hidden rounded-[1.75rem] border-0 p-0"
-        >
-          {selIdx !== null && <ProjectViewer index={selIdx} onIndexChange={setSelIdx} />}
-        </DialogContent>
-      </Dialog>
+      <div className={cn("grid gap-x-16 lg:grid-cols-12", withHead && "mt-10 lg:mt-4")}>
+        {/* the story (right in RTL) */}
+        <ol className="relative lg:col-span-6">
+          <span
+            className="absolute bottom-0 start-[0.6rem] top-0 hidden w-px bg-gradient-to-b from-transparent via-mint/20 to-transparent lg:block"
+            aria-hidden
+          />
+          {projects.map((p, i) => (
+            <li
+              key={p.id}
+              ref={(el) => {
+                rows.current[i] = el;
+              }}
+              data-index={i}
+              className="relative py-10 lg:flex lg:min-h-[68vh] lg:items-center lg:py-0 lg:ps-12"
+            >
+              <span
+                className={cn(
+                  "absolute start-0 top-1/2 hidden size-5 -translate-y-1/2 place-items-center rounded-full border transition-all duration-500 lg:grid",
+                  i === active
+                    ? "border-gold bg-gold/15 shadow-[0_0_24px_rgb(198_164_92/0.45)]"
+                    : "border-mint/25 bg-background",
+                )}
+                aria-hidden
+              >
+                <span
+                  className={cn(
+                    "size-1.5 rounded-full transition-colors",
+                    i === active ? "bg-gold" : "bg-mint/30",
+                  )}
+                />
+              </span>
+              <ProjectStory project={p} active={i === active} />
+            </li>
+          ))}
+        </ol>
+
+        {/* the stage (left in RTL) */}
+        <div className="hidden lg:col-span-6 lg:block">
+          <div className="sticky top-24 flex h-[calc(100vh-7rem)] max-h-[46rem] flex-col justify-center">
+            <ProjectStage active={active} />
+            <div className="mt-10 flex items-center justify-between px-2">
+              <p className="font-display text-sm font-bold tabular-nums text-mint/70">
+                <span className="text-lg text-ivory">{projects[active]!.num}</span>
+                <span className="mx-1.5 text-mint/30">/</span>
+                {String(projects.length).padStart(2, "0")}
+              </p>
+              <div className="flex items-center gap-1.5" role="group" aria-label="اختيار المشروع">
+                {projects.map((p, i) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => jump(i)}
+                    aria-label={p.title}
+                    aria-current={i === active ? "true" : undefined}
+                    className="flex h-6 items-center px-0.5"
+                  >
+                    <span
+                      className={cn(
+                        "block h-1.5 rounded-full transition-all duration-500",
+                        i === active ? "w-8 bg-gold" : "w-1.5 bg-mint/25 hover:bg-mint/60",
+                      )}
+                    />
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
   );
 }
 
-/** Project details with direction-aware slides, arrow keys and swipe. */
-function ProjectViewer({
-  index,
-  onIndexChange,
-}: {
-  index: number;
-  onIndexChange: (i: number) => void;
-}) {
+/** The deck: the active project faces the viewer, the next ones wait behind it. */
+function ProjectStage({ active }: { active: number }) {
   const reduce = useReducedMotion();
-  const [dir, setDir] = useState(0);
-  const sel = projects[index]!;
-  const go = (d: number) => {
-    setDir(d);
-    onIndexChange((index + d + projects.length) % projects.length);
-  };
-  const jump = (i: number) => {
-    if (i === index) return;
-    setDir(i > index ? 1 : -1);
-    onIndexChange(i);
-  };
-
-  // RTL: the "next" project sits to the left, so ArrowLeft moves forward
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "ArrowLeft") go(1);
-      if (e.key === "ArrowRight") go(-1);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  });
-
-  const slide = {
-    enter: (d: number) => (reduce ? { opacity: 0 } : { opacity: 0, x: d >= 0 ? -48 : 48 }),
-    center: { opacity: 1, x: 0 },
-    exit: (d: number) => (reduce ? { opacity: 0 } : { opacity: 0, x: d >= 0 ? 48 : -48 }),
-  };
-
   return (
-    <>
-      <AnimatePresence mode="wait" initial={false} custom={dir}>
-        <motion.div
-          key={sel.id}
-          custom={dir}
-          variants={slide}
-          initial="enter"
-          animate="center"
-          exit="exit"
-          transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-          drag={reduce ? false : "x"}
-          dragConstraints={{ left: 0, right: 0 }}
-          dragElastic={0.18}
-          onDragEnd={(_, info) => {
-            if (info.offset.x < -70) go(1);
-            else if (info.offset.x > 70) go(-1);
-          }}
-          className="touch-pan-y"
-        >
-          <div className="relative h-60 overflow-hidden sm:h-72">
-            <motion.img
-              src={sel.image}
-              alt={sel.title}
-              draggable={false}
-              className="h-full w-full select-none object-cover"
-              initial={reduce ? false : { scale: 1.06 }}
-              animate={{ scale: 1 }}
-              transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+    <div className="relative aspect-[5/4] w-full [perspective:1600px]">
+      {projects.map((p, i) => {
+        const d = i - active;
+        const state =
+          d === 0
+            ? { y: 0, z: 0, rotateX: 0, scale: 1, opacity: 1 }
+            : d > 0
+              ? {
+                  y: -44 * d,
+                  z: -110 * d,
+                  rotateX: 8,
+                  scale: 1 - 0.05 * d,
+                  opacity: d > 2 ? 0 : 0.75 - 0.25 * d,
+                }
+              : { y: 140, z: 60, rotateX: -28, scale: 0.96, opacity: 0 };
+        return (
+          <motion.div
+            key={p.id}
+            className={cn("absolute inset-0", d !== 0 && "pointer-events-none")}
+            style={{ zIndex: 10 - Math.abs(d), transformStyle: "preserve-3d" }}
+            initial={false}
+            animate={reduce ? { opacity: d === 0 ? 1 : 0 } : state}
+            transition={{ duration: 0.8, ease }}
+          >
+            <ProjectArt
+              id={p.id}
+              num={p.num}
+              label={p.title}
+              interactive={d === 0}
+              className="h-full w-full"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-deep via-deep/40 to-transparent" />
-            <div className="absolute inset-x-0 bottom-0 p-7 text-ivory">
-              <span className="font-display text-sm font-bold text-mint">مشروع {sel.num}</span>
-              <DialogTitle className="mt-1 font-display text-3xl font-black">
-                {sel.title}
-              </DialogTitle>
-            </div>
-          </div>
-          <div className="px-7 pt-7">
-            <DialogDescription className="text-base leading-loose text-foreground/80">
-              {sel.long}
-            </DialogDescription>
-            {(sel.outcomes || sel.location) && (
-              <dl className="mt-6 grid gap-3 sm:grid-cols-2">
-                {sel.outcomes && (
-                  <div className="rounded-2xl bg-sage p-4 transition-colors hover:bg-secondary/70">
-                    <dt className="flex items-center gap-2 text-xs font-bold text-primary/70">
-                      <Sparkles className="h-4 w-4" /> المخرجات
-                    </dt>
-                    <dd className="mt-1.5 text-sm leading-relaxed text-foreground/85">
-                      {sel.outcomes}
-                    </dd>
-                  </div>
-                )}
-                {sel.location && (
-                  <div className="rounded-2xl bg-sage p-4 transition-colors hover:bg-secondary/70">
-                    <dt className="flex items-center gap-2 text-xs font-bold text-primary/70">
-                      <MapPin className="h-4 w-4" /> الموقع
-                    </dt>
-                    <dd className="mt-1.5 text-sm leading-relaxed text-foreground/85">
-                      {sel.location}
-                    </dd>
-                  </div>
-                )}
-              </dl>
-            )}
-          </div>
-        </motion.div>
-      </AnimatePresence>
-
-      <div className="mx-7 mb-7 mt-7 flex items-center justify-between border-t border-border pt-5">
-        <Button
-          variant="ghost"
-          className="group rounded-full hover:bg-secondary"
-          onClick={() => go(-1)}
-        >
-          <ChevronRight className="transition-transform group-hover:translate-x-0.5" /> السابق
-        </Button>
-        <div className="flex items-center gap-1.5" role="group" aria-label="اختيار المشروع">
-          {projects.map((p, i) => (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => jump(i)}
-              aria-label={p.title}
-              aria-current={i === index ? "true" : undefined}
-              className="relative flex h-6 items-center justify-center px-0.5"
-            >
-              <span
-                className={cn(
-                  "block h-1.5 rounded-full transition-all duration-300",
-                  i === index ? "w-6 bg-primary" : "w-1.5 bg-primary/20 hover:bg-primary/50",
-                )}
-              />
-            </button>
-          ))}
-        </div>
-        <Button
-          variant="ghost"
-          className="group rounded-full hover:bg-secondary"
-          onClick={() => go(1)}
-        >
-          التالي <ChevronLeft className="transition-transform group-hover:-translate-x-0.5" />
-        </Button>
-      </div>
-    </>
+          </motion.div>
+        );
+      })}
+    </div>
   );
 }
 
-function ProjectCard({
-  project: p,
-  large,
-  onOpen,
-}: {
-  project: Project;
-  large: boolean;
-  onOpen: () => void;
-}) {
+function ProjectStory({ project: p, active }: { project: Project; active: boolean }) {
   return (
-    <button
-      type="button"
-      onClick={onOpen}
-      aria-label={`${p.title} — عرض التفاصيل`}
-      className={cn(
-        "group relative block w-full overflow-hidden rounded-[1.75rem] text-start shadow-soft transition-all duration-500 hover:-translate-y-1 hover:shadow-lift",
-        large ? "h-[22rem] md:h-[26rem]" : "h-[22rem]",
-      )}
+    <motion.article
+      animate={{ opacity: active ? 1 : 0.32 }}
+      transition={{ duration: 0.5 }}
+      className="w-full max-lg:!opacity-100"
     >
-      <img
-        src={p.image}
-        alt=""
-        loading="lazy"
-        width={1024}
-        height={768}
-        className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.06]"
+      <ProjectArt
+        id={p.id}
+        num={p.num}
+        label={p.title}
+        compact
+        className="mb-8 aspect-[5/4] w-full lg:hidden"
       />
-      <div className="absolute inset-0 bg-gradient-to-t from-deep via-deep/55 to-deep/5" />
-      <div className="absolute inset-0 bg-emerald/20 mix-blend-multiply" />
-      <span
-        className="absolute end-6 top-5 font-display text-6xl font-black text-transparent opacity-70 [-webkit-text-stroke:1.5px_color-mix(in_oklab,var(--ivory)_55%,transparent)]"
-        aria-hidden
-      >
-        {p.num}
-      </span>
-      <div className="absolute inset-x-0 bottom-0 p-7 text-ivory">
-        <h3 className={cn("font-extrabold leading-tight", large ? "text-3xl" : "text-2xl")}>
-          {p.title}
-        </h3>
-        <p className="mt-2 max-w-md text-sm leading-relaxed text-ivory/75">{p.short}</p>
-        <span className="mt-5 inline-flex items-center gap-2 rounded-full border border-ivory/25 bg-ivory/10 px-4 py-2 text-sm font-bold text-ivory backdrop-blur transition-all group-hover:border-mint group-hover:bg-mint group-hover:text-deep">
-          اكتشف المشروع{" "}
-          <ArrowUpLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5 group-hover:-translate-y-0.5" />
-        </span>
-      </div>
-    </button>
+      <p className="flex items-center gap-2 text-sm font-bold text-gold">
+        <span className="h-px w-8 bg-gold/70" aria-hidden />
+        مشروع {p.num}
+      </p>
+      <h3 className="mt-3 font-display text-3xl font-black leading-tight text-ivory md:text-[2.6rem]">
+        {p.title}
+      </h3>
+      <p className="mt-2 text-lg font-bold text-mint">{p.short}</p>
+      <p className="mt-5 max-w-xl leading-loose text-ivory/70">{p.long}</p>
+      {(p.outcomes || p.location) && (
+        <dl className="mt-7 grid max-w-xl gap-3 sm:grid-cols-2">
+          {p.outcomes && (
+            <div className="rounded-2xl border border-mint/10 bg-ivory/[0.03] p-4">
+              <dt className="flex items-center gap-2 text-xs font-bold text-gold">
+                <Sparkles className="h-4 w-4" aria-hidden /> المخرجات
+              </dt>
+              <dd className="mt-1.5 text-sm leading-relaxed text-ivory/75">{p.outcomes}</dd>
+            </div>
+          )}
+          {p.location && (
+            <div className="rounded-2xl border border-mint/10 bg-ivory/[0.03] p-4">
+              <dt className="flex items-center gap-2 text-xs font-bold text-gold">
+                <MapPin className="h-4 w-4" aria-hidden /> الموقع
+              </dt>
+              <dd className="mt-1.5 text-sm leading-relaxed text-ivory/75">{p.location}</dd>
+            </div>
+          )}
+        </dl>
+      )}
+    </motion.article>
   );
 }
 
